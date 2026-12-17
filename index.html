@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NextStop360</title>
 <meta name="claude:search" content="Prototipo de app móvil para Mallorca que planifica cómo llegar en metro, tren o autobús y avisa con una alarma sonora al llegar a tu parada. Eliges el destino escribiendo o sobre un mapa, la app recomienda la mejor opción y muestra alternativas. Usa paradas y líneas de EMT Palma y TIB y permite elegir entre varias paletas de color claras.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2457D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NextStop360">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -25,8 +31,10 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-.app{max-width:480px;margin:0 auto;min-height:100vh;padding:20px 18px 28px;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;justify-content:space-between;align-items:center}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 18px 72px;display:flex;flex-direction:column;gap:16px}
+.top{position:sticky;top:0;z-index:700;height:65px;margin:0 -18px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:700;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);border-top:1px solid var(--line);font-size:13px;color:var(--mute);padding-bottom:env(safe-area-inset-bottom)}
+.foot b{color:var(--ink);font-weight:600}
 .brand{font-weight:700;font-size:21px}
 .brand b{color:var(--acc)}
 .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
@@ -50,9 +58,20 @@ button{cursor:pointer}
 </style>
 <main class="app" id="app">
   <div class="top">
-    <div class="brand">NextStop<b>360</b></div>
+    <div class="brand" style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M42 14.68A20 20 0 1 1 28.53 12.3" fill="none" stroke="var(--on)" stroke-width="4.5" stroke-linecap="round"/><path d="M27.2 6.6L35.6 11.9L27.9 17.9Z" fill="var(--on)"/><path d="M32 45s-8.5-8.6-8.5-14.3a8.5 8.5 0 0 1 17 0C40.5 36.4 32 45 32 45z" fill="var(--on)"/><circle cx="32" cy="30.7" r="3.3" fill="var(--acc)"/></svg><span>NextStop<b>360</b></span></div>
+    <div style="display:flex;gap:8px">
+    <button class="ib" id="shareBtn" aria-label="Instalar y compartir"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button>
     <button class="ib" id="skinBtn" aria-label="Elegir colores"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg></button>
+    </div>
   </div>
+
+  <section class="card" id="sharePanel" hidden aria-label="Instalar y compartir">
+    <div style="padding:14px 14px 4px" class="lbl">Instalar y compartir</div>
+    <button class="row" id="installBtn"><span class="pill" style="background:var(--acc);color:var(--on)">↓</span><span><span class="t">Instalar NextStop360</span><br><span class="s" id="installS">Añádela a la pantalla de inicio de tu móvil</span></span></button>
+    <div class="note" id="installHelp" style="margin:0 14px 12px" hidden></div>
+    <button class="row" id="shareApp"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span><span class="t">Compartir la app</span><br><span class="s">Envía el enlace por WhatsApp u otra app</span></span></button>
+    <a class="row" id="shareWa" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="pill" style="background:#25D366;color:#fff">W</span><span><span class="t">Enviar por WhatsApp</span><br><span class="s" id="appUrlS"></span></span></a>
+  </section>
 
   <style>
   .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
@@ -173,6 +192,15 @@ button{cursor:pointer}
     <div class="lbl" style="margin:16px 0 8px"><label for="mins">Alarma de respaldo por tiempo (para tramos sin GPS)</label></div>
     <div style="display:flex;gap:10px;align-items:center"><input id="mins" class="field" type="number" min="0" max="180" inputmode="numeric" value="0" style="width:96px"><span class="muted">minutos (0 = desactivada)</span></div>
     <div class="note" id="metroNote" style="margin-top:12px" hidden></div>
+    <div class="lbl" style="margin:16px 0 8px">Avisar a otros (opcional)</div>
+    <div class="card" id="contacts"></div>
+    <div class="card" id="addForm" style="padding:14px;margin-top:8px" hidden>
+      <label class="lbl" for="cName">Nombre</label>
+      <input id="cName" class="field" style="margin:6px 0 10px" autocomplete="off" placeholder="Ej.: Mamá">
+      <label class="lbl" for="cPhone">Móvil para WhatsApp (opcional)</label>
+      <input id="cPhone" class="field" style="margin:6px 0 10px" type="tel" inputmode="tel" autocomplete="off" placeholder="Ej.: 600 123 456">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn sec" id="cCancel">Cancelar</button><button class="btn" id="cSave">Guardar</button></div>
+    </div>
     <button class="btn" id="go" style="margin-top:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>Activar aviso</button>
     <button class="btn sec" id="fav" style="margin-top:10px">Guardar destino</button>
   </section>
@@ -180,7 +208,7 @@ button{cursor:pointer}
   <!-- 4. Viaje -->
   <style>
   .big{font-weight:700;font-size:72px;line-height:1;color:var(--acc)}
-  .cnt{position:sticky;top:0;z-index:600;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+  .cnt{position:sticky;top:65px;z-index:600;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
   #tmap{isolation:isolate;height:280px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-top:12px;overflow:hidden}
   .follow{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
   .tl{padding:8px 16px}
@@ -206,6 +234,11 @@ button{cursor:pointer}
     <div id="tmap" aria-label="Mapa del trayecto"></div>
     <div class="follow"><span class="muted" style="font-size:13px" id="tmapNote"><b style="color:#1E88E5">●</b> Tú &nbsp;<b style="color:#D93A2B">●</b> Tu parada</span><button class="chip" id="center">Centrar en mí</button></div>
     <div class="card tl" id="tl" style="margin-top:12px"></div>
+    <div class="card" id="tripShare" style="padding:14px;margin-top:12px" hidden>
+      <div style="font-weight:600">Comparte tu itinerario</div>
+      <div class="muted" style="margin:2px 0 10px">Envíalo ahora. Al llegar te ayudaremos a avisar de que ya estás.</div>
+      <div class="chips" id="tripShareBtns"></div>
+    </div>
     <div class="stat" style="margin-top:12px">
       <div>GPS<b id="gpsS">Buscando…</b></div>
       <div>Respaldo<b id="bkS">No</b></div>
@@ -220,11 +253,23 @@ button{cursor:pointer}
     </div>
     <p class="muted" style="font-size:13px;text-align:center">Deja la pantalla encendida y el volumen alto mientras dure el viaje.</p>
   </section>
+  <section id="s-done" hidden>
+    <div style="text-align:center;padding:24px 0 8px">
+      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+      <h2 style="margin:8px 0 4px;font-size:30px">Has llegado</h2>
+      <div class="muted" id="doneTxt"></div>
+    </div>
+    <div class="lbl" style="margin:12px 0 8px">Avisa de que ya estás</div>
+    <div class="card" id="doneBtns"></div>
+    <button class="btn" id="doneOk" style="margin-top:16px">Terminar</button>
+  </section>
 </main>
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:950;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw" hidden></div>
+<footer class="foot"><b>NextStop360</b> <span id="ver"></span> · Generated by GpM1978</footer>
 
 <!-- Mapa -->
 <style>
-#mapBox{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+#mapBox{position:fixed;inset:0;z-index:800;background:var(--bg);display:flex;flex-direction:column}
 #leaf{flex:1;background:var(--soft);isolation:isolate}
 .cross{position:absolute;left:50%;top:calc(50% - 90px);width:36px;height:36px;margin:-36px 0 0 -18px;z-index:500;pointer-events:none}
 .sheet{background:var(--card);border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:0 auto}
@@ -243,7 +288,7 @@ button{cursor:pointer}
 
 <!-- Alarma -->
 <style>
-#alarm{position:fixed;inset:0;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center;z-index:9}
+#alarm{position:fixed;inset:0;z-index:900;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center}
 #alarm h2{font-size:52px;line-height:1;margin:10px 0 0}
 .ring{width:150px;height:150px;border-radius:75px;background:var(--on);display:grid;place-items:center;animation:pulse 1.2s ease-in-out infinite}
 .ring svg{width:70px;height:70px;stroke:var(--acc);fill:none;stroke-width:2}
@@ -280,6 +325,9 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
+const VERSION = 'v0.6.0';
+// Dirección pública de la app (se rellena sola en GitHub Pages)
+const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 const MODE = {metro:'Metro',tren:'Tren',bus:'Bus'};
 const WALK = 900;           // metros máximos a pie hasta/desde la parada
 const MPM = 80;             // metros por minuto andando
@@ -296,7 +344,7 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(
 const pillHtml = r => `<span class="pill" style="background:${esc(r.c)};color:${esc(r.tc||'#fff')}">${esc(r.n)}</span>`;
 const pill = (el,r) => {el.textContent=r.n;el.style.background=r.c;el.style.color=r.tc||'#fff'};
 
-function show(id){for(const s of ['s-dest','s-quick','s-plan','s-cfg','s-trip'])$(s).hidden=s!==id;$('origPanel').hidden=true;window.scrollTo(0,0)}
+function show(id){for(const s of ['s-dest','s-quick','s-plan','s-cfg','s-trip','s-done'])$(s).hidden=s!==id;$('origPanel').hidden=true;window.scrollTo(0,0)}
 
 // Colores
 function setSkin(k){document.documentElement.dataset.skin=k;store.set('skin',k);drawSkins()}
@@ -305,7 +353,7 @@ function drawSkins(){
   $('skins').innerHTML=SKINS.map(([k,n,c])=>`<button class="sk" data-k="${k}" aria-pressed="${k===cur}"><i>${c.map(x=>`<span style="background:${x}"></span>`).join('')}</i><em>${n}</em></button>`).join('');
 }
 $('skins').addEventListener('click',e=>{const b=e.target.closest('.sk');if(b)setSkin(b.dataset.k)});
-$('skinBtn').addEventListener('click',()=>{$('skinPanel').hidden=!$('skinPanel').hidden});
+$('skinBtn').addEventListener('click',()=>{$('skinPanel').hidden=!$('skinPanel').hidden;$('sharePanel').hidden=true});
 
 // Origen
 function origLabel(){return st.origin?st.origin.label:'Mi ubicación'}
@@ -401,6 +449,7 @@ function pickOpt(x,quick){
   $('from').value=String(x.i);
   $('preOpts').innerHTML=[[0,'Solo al llegar'],[1,'1 parada antes'],[2,'2 paradas antes']].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${v===st.pre}">${t}</button>`).join('');
   $('fav').textContent='Guardar destino';
+  drawContacts();$('addForm').hidden=true;
   summary();show('s-cfg');
 }
 $('preOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.pre=+b.dataset.v;for(const c of $('preOpts').children)c.setAttribute('aria-pressed',c===b)});
@@ -469,6 +518,74 @@ $('qNext').addEventListener('click',()=>{
 });
 $('quickBtn').addEventListener('click',openQuick);
 $('back3').addEventListener('click',()=>show('s-dest'));
+
+// Aviso rápido en pantalla
+let toastT=null;
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},3500)}
+async function shareText(text,title){
+  try{if(navigator.share){await navigator.share({title:title||'NextStop360',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Copiado. Pégalo en la app que quieras.')}catch(e){toast('No se pudo compartir desde aquí.')}
+}
+function waUrl(phone,text){
+  let p=(phone||'').replace(/\D/g,'');if(p.length===9)p='34'+p;
+  return 'https://wa.me/'+(p||'')+'?text='+encodeURIComponent(text);
+}
+const hhmm=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+
+// Instalar y compartir la app
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+addEventListener('appinstalled',()=>{installEvt=null;$('installS').textContent='Instalada. Ábrela desde tu pantalla de inicio.'});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const appShareText=()=>'Prueba NextStop360: te dice cómo llegar en metro, tren o bus por Mallorca y te avisa cuando llegas a tu parada.'+(APP_URL?'\n'+APP_URL:'');
+$('shareBtn').addEventListener('click',()=>{$('sharePanel').hidden=!$('sharePanel').hidden;$('skinPanel').hidden=true;$('installHelp').hidden=true;
+  $('appUrlS').textContent=APP_URL||'El enlace estará disponible cuando la app esté publicada en GitHub Pages';$('shareWa').href=waUrl('',appShareText());
+  if(standalone())$('installS').textContent='Ya estás usando la app instalada';});
+$('installBtn').addEventListener('click',async()=>{
+  const h=$('installHelp');
+  if(standalone()){h.hidden=false;h.textContent='La app ya está instalada en este dispositivo.';return}
+  if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){};installEvt=null;return}
+  h.hidden=false;
+  h.innerHTML=/iphone|ipad|ipod/i.test(navigator.userAgent)
+    ?'En iPhone: abre la app en <b>Safari</b>, toca el botón <b>Compartir</b> (el cuadrado con la flecha) y elige <b>Añadir a pantalla de inicio</b>.'
+    :'Abre el menú del navegador (⋮) y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.'+(APP_URL?'':' La instalación funciona cuando la app está publicada en GitHub Pages.');
+});
+$('shareApp').addEventListener('click',()=>shareText(appShareText(),'NextStop360'));
+if('serviceWorker' in navigator&&location.protocol==='https:'&&APP_URL){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+// Avisar a otros
+let notify=new Set();
+function drawContacts(){
+  const cs=store.get('contacts',[]);
+  $('contacts').innerHTML=cs.map((c,i)=>`<div class="row"><input type="checkbox" id="ct${i}" data-i="${i}" ${notify.has(i)?'checked':''} style="width:22px;height:22px;accent-color:var(--acc)"><label for="ct${i}" style="flex:1"><span class="t">${esc(c.name)}</span><br><span class="s">${c.phone?'WhatsApp '+esc(c.phone):'Eliges la app al enviar'}</span></label><button class="chip" data-del="${i}" aria-label="Quitar a ${esc(c.name)}">✕</button></div>`).join('')
+    +'<button class="row" id="addC"><span class="pill" style="background:var(--soft);color:var(--acc)">+</span><span class="t">Añadir persona</span></button>';
+}
+$('contacts').addEventListener('change',e=>{const i=+e.target.dataset.i;if(e.target.checked)notify.add(i);else notify.delete(i)});
+$('contacts').addEventListener('click',e=>{
+  if(e.target.closest('#addC')){$('addForm').hidden=false;$('cName').focus();return}
+  const d=e.target.closest('[data-del]');if(!d)return;const cs=store.get('contacts',[]);cs.splice(+d.dataset.del,1);store.set('contacts',cs);notify=new Set();drawContacts();
+});
+$('cCancel').addEventListener('click',()=>{$('addForm').hidden=true});
+$('cSave').addEventListener('click',()=>{
+  const name=$('cName').value.trim();if(!name){$('cName').focus();return}
+  const cs=store.get('contacts',[]);cs.push({name,phone:$('cPhone').value.trim()});store.set('contacts',cs);notify.add(cs.length-1);
+  $('cName').value='';$('cPhone').value='';$('addForm').hidden=true;drawContacts();
+});
+function chosen(){const cs=store.get('contacts',[]);return [...notify].filter(i=>cs[i]).map(i=>cs[i])}
+function itinText(){
+  const left=trip?Math.max(0,trip.tt[trip.ti]-trip.tt[trip.cur]):0,eta=hhmm(new Date(Date.now()+left*60000)),r=st.route,d=r.d[st.dir];
+  return `Voy en ${MODE[r.m].toLowerCase()} ${r.n} (${r.a}) dirección ${d.h}. Me bajo en ${S[st.stop][1]}, llegada prevista sobre las ${eta}. Te aviso cuando llegue.\nEnviado con NextStop360`;
+}
+function arrivedText(){return `Ya he llegado a ${S[st.stop][1]} (${hhmm(st.at||new Date())}).\nEnviado con NextStop360`}
+function shareButtons(textFn){
+  return chosen().map((c,i)=>c.phone
+    ?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${esc(waUrl(c.phone,textFn()))}">Enviar a ${esc(c.name)}</a>`
+    :`<button class="chip" data-share="1">Enviar a ${esc(c.name)}</button>`).join('')
+    +'<button class="chip" data-share="1">Otra app…</button>';
+}
+$('tripShareBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
+$('doneBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(arrivedText(),'He llegado')});
+$('doneOk').addEventListener('click',()=>show('s-dest'));
 
 // Guardados: destinos
 function drawFavs(){
@@ -572,6 +689,7 @@ function startTrip(){
   if(mins)trip.bk=setTimeout(()=>fire('Alarma por tiempo'),mins*60000);
   $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
   show('s-trip');draw();lock();initTripMap();
+  $('tripShare').hidden=false;$('tripShareBtns').innerHTML=shareButtons(itinText);
   trip.tm=setInterval(tick,4000);
   if(navigator.geolocation){
     try{trip.watch=navigator.geolocation.watchPosition(onPos,()=>noGps(),{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){noGps()}
@@ -609,15 +727,26 @@ function draw(){
   $('tl').innerHTML=rows.join('');
   if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
 }
-function fire(sub){if(!trip||trip.done)return;trip.done=true;clearInterval(trip.sim);startAlarm(S[trip.seq[trip.ti]][1],sub)}
-function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}trip=null;show('s-dest')}
+function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);startAlarm(S[trip.seq[trip.ti]][1],sub)}
+function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}
+  if(trip.done){
+    st.at=trip.at;
+    $('doneTxt').textContent=S[st.stop][1]+' · '+hhmm(trip.at);
+    const cs=chosen();
+    $('doneBtns').innerHTML=cs.map(c=>c.phone
+      ?`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="${esc(waUrl(c.phone,arrivedText()))}"><span class="pill" style="background:#25D366;color:#fff">W</span><span class="t">Avisar a ${esc(c.name)}</span></a>`
+      :`<button class="row" data-share="1"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span class="t">Avisar a ${esc(c.name)}</span></button>`).join('')
+      +'<button class="row" data-share="1"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span class="t">Avisar por otra app</span></button>';
+    trip=null;show('s-done');return;
+  }
+  trip=null;show('s-dest')}
 $('go').addEventListener('click',startTrip);
 $('plus').addEventListener('click',advance);
 $('sim').addEventListener('click',()=>{if(!trip||trip.sim)return;unlock();$('gpsS').textContent='Simulado';$('noGps').hidden=true;$('sim').disabled=true;trip.sim=setInterval(advance,2500)});
 $('stop').addEventListener('click',()=>{stopAlarm();endTrip()});
 
 // Inicio
-setSkin(store.get('skin','nube'));drawOrig();
+setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION;
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;
   ROUTES.forEach((r,ri)=>r.d.forEach((dd,di)=>dd.s.forEach((id,pos)=>{(IDX[id]=IDX[id]||[]).push([ri,di,pos])})));

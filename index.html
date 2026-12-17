@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es" data-skin="nube">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextStop360</title>
+<meta name="claude:search" content="Prototipo de app móvil que avisa con una alarma sonora cuando llegas a tu parada de autobús. Eliges destino o parada, la línea y el aviso suena al acercarte, con GPS o con un viaje simulado. Usa las paradas y líneas de la EMT de Palma y permite elegir entre varias paletas de color claras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+html[data-skin=nube]{--bg:#F7F8FA;--card:#FFFFFF;--line:#E3E7ED;--ink:#16202E;--mute:#5B6677;--acc:#2457D6;--on:#FFFFFF;--soft:#E8EEFC;color-scheme:light}
+html[data-skin=arena]{--bg:#F6F3EE;--card:#FFFDFA;--line:#E6DFD4;--ink:#2A241D;--mute:#6E6458;--acc:#A4552F;--on:#FFFFFF;--soft:#F3E6DD;color-scheme:light}
+html[data-skin=salvia]{--bg:#F1F4F1;--card:#FFFFFF;--line:#DCE4DD;--ink:#1D2A23;--mute:#59675F;--acc:#2F6B57;--on:#FFFFFF;--soft:#E1EDE6;color-scheme:light}
+html[data-skin=lavanda]{--bg:#F4F3F8;--card:#FFFFFF;--line:#E2E0EC;--ink:#211E33;--mute:#625E78;--acc:#5A4BC2;--on:#FFFFFF;--soft:#E9E6F8;color-scheme:light}
+html[data-skin=grafito]{--bg:#F2F2F2;--card:#FFFFFF;--line:#DEDEDE;--ink:#1A1A1A;--mute:#5E5E5E;--acc:#1A1A1A;--on:#FFFFFF;--soft:#E9E9E9;color-scheme:light}
+html[data-skin=noche]{--bg:#121820;--card:#1B232E;--line:#2B3542;--ink:#EEF2F6;--mute:#A3AEBC;--acc:#F2B33D;--on:#121820;--soft:#2A3341;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:20px 18px 28px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:700;font-size:21px}
+.brand b{color:var(--acc)}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.muted{color:var(--mute);font-size:14px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:14px;border:0;background:var(--acc);color:var(--on);font-weight:600;font-size:16px;padding:0 18px;width:100%}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:none;width:100%;text-align:left;min-height:56px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{font-weight:500}
+.row .s{font-size:13px;color:var(--mute)}
+.pill{flex:none;min-width:40px;height:30px;padding:0 8px;border-radius:9px;display:grid;place-items:center;font:700 13px "Space Grotesk",sans-serif}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+[hidden]{display:none!important}
+</style>
+<main class="app" id="app">
+  <div class="top">
+    <div class="brand">NextStop<b>360</b></div>
+    <button class="ib" id="skinBtn" aria-label="Elegir colores"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h2"/></svg></button>
+  </div>
+
+  <style>
+  .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
+  .sk{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-align:left;min-height:44px}
+  .sk[aria-pressed=true]{border-color:var(--acc)}
+  .sk i{display:flex;gap:4px;margin-bottom:6px}
+  .sk i span{width:18px;height:18px;border-radius:9px;border:1px solid #0002}
+  .sk em{font-style:normal;font-size:13px;font-weight:600}
+  </style>
+  <section class="card" id="skinPanel" hidden aria-label="Plantillas de color">
+    <div style="padding:14px 14px 0" class="lbl">Plantilla de colores</div>
+    <div class="skins" id="skins"></div>
+  </section>
+
+  <!-- 1. Destino -->
+  <section id="s-dest">
+    <h1 style="margin:8px 0 4px;font-size:34px;line-height:1.08">¿A dónde vas?</h1>
+    <p class="muted" style="margin:0 0 16px">Escribe un lugar, una parada o una estación. Te decimos dónde bajar y te avisamos al llegar.</p>
+    <label class="lbl" for="q">Destino</label>
+    <div style="display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:0 14px;height:56px;margin-top:6px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Ej.: Son Espases, Inca, UIB…" style="flex:1;border:0;background:transparent;font-size:16px;outline:none">
+    </div>
+    <div class="card" id="results" style="margin-top:10px" hidden></div>
+    <div id="favWrap" style="margin-top:18px" hidden>
+      <div class="lbl" style="margin-bottom:8px">Guardados</div>
+      <div class="card" id="favs"></div>
+    </div>
+    <div style="margin-top:18px">
+      <div class="lbl" style="margin-bottom:8px">Lugares frecuentes en Palma</div>
+      <div class="chips" id="places"></div>
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:18px">Autobús EMT Palma, metro, tren y autobús TIB de Mallorca. Datos: EMT Palma y TIB / Consorci de Transports de Mallorca (CC BY 4.0), actualizados el <span id="upd">…</span>.</p>
+  </section>
+
+  <!-- 2. Mejor parada -->
+  <section id="s-plan" hidden>
+    <button class="chip" id="back1" style="margin-bottom:10px">← Cambiar destino</button>
+    <div class="muted">Destino</div>
+    <h2 id="planTitle" style="margin:0 0 12px;font-size:26px;line-height:1.15"></h2>
+    <div class="lbl" style="margin-bottom:8px" id="stopLbl">Paradas más cercanas</div>
+    <div class="card" id="stopOpts"></div>
+    <div class="lbl" style="margin:16px 0 8px">Línea en la que vas</div>
+    <div class="card" id="lineOpts"></div>
+    <div id="cfg" hidden>
+      <div class="lbl" style="margin:16px 0 8px"><label for="from">Subes en</label></div>
+      <select id="from" style="width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"></select>
+      <div class="lbl" style="margin:16px 0 8px">Primer aviso</div>
+      <div class="chips" id="preOpts"></div>
+      <div class="lbl" style="margin:16px 0 8px"><label for="mins">Alarma de respaldo por tiempo (para tramos sin GPS)</label></div>
+      <div style="display:flex;gap:10px;align-items:center"><input id="mins" type="number" min="0" max="120" inputmode="numeric" value="0" style="width:96px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><span class="muted">minutos (0 = desactivada)</span></div>
+      <div class="note" id="metroNote" style="margin-top:12px" hidden>Metro: parte del trayecto va bajo tierra y el GPS puede fallar. Hemos activado la alarma por tiempo con el horario oficial, más un minuto de margen.</div>
+      <div class="card" style="padding:14px;margin-top:16px;display:flex;gap:12px;align-items:center">
+        <div class="pill" id="sumPill"></div>
+        <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div></div>
+      </div>
+      <button class="btn" id="go" style="margin-top:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>Activar aviso</button>
+      <button class="btn sec" id="fav" style="margin-top:10px">Guardar este viaje</button>
+    </div>
+  </section>
+
+  <!-- 3. Viaje -->
+  <style>
+  .big{font-weight:700;font-size:96px;line-height:1;color:var(--acc)}
+  .tl{padding:8px 16px}
+  .tl div{display:flex;align-items:center;gap:12px;min-height:38px;font-size:14px;color:var(--mute)}
+  .tl i{flex:none;width:12px;height:12px;border-radius:6px;background:var(--line)}
+  .tl .now{color:var(--ink);font-weight:600;font-size:15px}
+  .tl .now i{background:var(--acc);box-shadow:0 0 0 4px var(--soft)}
+  .tl .tg{color:var(--acc);font-weight:700}
+  .tl .tg i{background:var(--acc)}
+  .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mute)}
+  .stat b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
+  .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+  </style>
+  <section id="s-trip" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:10px;align-items:center"><div class="pill" id="tPill"></div><div style="font-weight:600" id="tHead"></div></div>
+      <div style="color:var(--acc);font-weight:600;font-size:14px">● Aviso activo</div>
+    </div>
+    <div style="text-align:center;padding:18px 0 8px">
+      <div class="muted">Faltan</div>
+      <div class="big" id="left">–</div>
+      <h2 style="margin:4px 0 0;font-size:22px" id="leftTxt">paradas para bajar</h2>
+      <div class="muted" id="dist"></div>
+    </div>
+    <div class="card tl" id="tl"></div>
+    <div class="stat" style="margin-top:12px">
+      <div>GPS<b id="gpsS">Buscando…</b></div>
+      <div>Respaldo<b id="bkS">No</b></div>
+      <div>Pantalla<b id="wlS">–</b></div>
+    </div>
+    <div class="note" id="noGps" style="margin-top:12px" hidden>No hay acceso al GPS aquí. Pulsa <b>Simular viaje</b> para ver cómo funciona: el autobús avanzará una parada cada pocos segundos.</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px">
+      <button class="btn sec" id="sim">Simular viaje</button>
+      <button class="btn sec" id="plus">+1 parada</button>
+      <button class="btn sec" id="test">Probar alarma</button>
+      <button class="btn sec" id="stop">Cancelar</button>
+    </div>
+    <p class="muted" style="font-size:13px;text-align:center">Deja la pantalla encendida y el volumen alto mientras dure el viaje.</p>
+  </section>
+</main>
+
+<!-- 4. Alarma -->
+<style>
+#alarm{position:fixed;inset:0;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center;z-index:9}
+#alarm h2{font-size:52px;line-height:1;margin:10px 0 0}
+.ring{width:150px;height:150px;border-radius:75px;background:var(--on);display:grid;place-items:center;animation:pulse 1.2s ease-in-out infinite}
+.ring svg{width:70px;height:70px;stroke:var(--acc);fill:none;stroke-width:2}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#alarm button{margin-top:24px;max-width:360px;min-height:64px;border-radius:18px;border:0;background:var(--on);color:var(--acc);font:700 20px "Space Grotesk",sans-serif;width:100%}
+</style>
+<div id="alarm" hidden role="alertdialog" aria-labelledby="aT">
+  <div style="font-weight:600;font-size:14px" id="aSub">Llegando</div>
+  <div class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></div>
+  <h2 id="aT">¡Bájate ya!</h2>
+  <div style="font-size:18px">Próxima parada</div>
+  <div style="font:700 30px 'Space Grotesk',sans-serif" id="aStop"></div>
+  <button id="ok">Ya me bajo</button>
+  <div style="font-size:14px;max-width:300px">Suena cada vez más fuerte hasta que lo pares.</div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem('ns360.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ns360.'+k,JSON.stringify(v))}catch(e){}}};
+
+const SKINS = [
+  ['nube','Nube',['#F7F8FA','#FFFFFF','#2457D6']],
+  ['arena','Arena',['#F6F3EE','#FFFDFA','#A4552F']],
+  ['salvia','Salvia',['#F1F4F1','#FFFFFF','#2F6B57']],
+  ['lavanda','Lavanda',['#F4F3F8','#FFFFFF','#5A4BC2']],
+  ['grafito','Grafito',['#F2F2F2','#FFFFFF','#1A1A1A']],
+  ['noche','Noche',['#121820','#1B232E','#F2B33D']]
+];
+// Coordenadas aproximadas de lugares conocidos
+const PLACES = [
+  ['Aeropuerto de Palma',39.5476,2.7295],['Catedral (La Seu)',39.5680,2.6478],['Hospital Son Espases',39.6072,2.6447],
+  ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
+  ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
+];
+
+let D = null, S = {}, ROUTES = [];
+let st = {dest:null, stop:null, route:null, dir:null, from:null, pre:1};
+let trip = null;
+
+const R = 6371000, rad = x => x*Math.PI/180;
+const dist = (a,b,c,d) => {const p=rad(c-a),q=rad(d-b),h=Math.sin(p/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtM = m => m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pill = (el,r) => {el.textContent=r.n;el.style.background=r.c;el.style.color=r.tc||'#fff'};
+const MODE={metro:'Metro',tren:'Tren',bus:'Bus'};
+
+function show(id){for(const s of ['s-dest','s-plan','s-trip'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+
+// Colores
+function setSkin(k){document.documentElement.dataset.skin=k;store.set('skin',k);drawSkins()}
+function drawSkins(){
+  const cur=document.documentElement.dataset.skin;
+  $('skins').innerHTML=SKINS.map(([k,n,c])=>`<button class="sk" data-k="${k}" aria-pressed="${k===cur}"><i>${c.map(x=>`<span style="background:${x}"></span>`).join('')}</i><em>${n}</em></button>`).join('');
+}
+$('skins').addEventListener('click',e=>{const b=e.target.closest('.sk');if(b)setSkin(b.dataset.k)});
+$('skinBtn').addEventListener('click',()=>{$('skinPanel').hidden=!$('skinPanel').hidden});
+
+// Búsqueda
+function routesAt(id){const out=[];for(const r of ROUTES)r.d.forEach((d,i)=>{const k=d.s.indexOf(id);if(k>0)out.push({r,i,k})});return out}
+function search(){
+  const v=norm($('q').value.trim());
+  if(v.length<2){$('results').hidden=true;return}
+  const pl=PLACES.filter(p=>norm(p[0]).includes(v)).map(p=>({type:'place',p}));
+  const sp=D.stops.filter(s=>norm(s[1]).includes(v)||s[4]===v).slice(0,8).map(s=>({type:'stop',s}));
+  const all=[...pl,...sp];
+  $('results').hidden=false;
+  if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre.</span></div>';return}
+  $('results').innerHTML=all.map((x,i)=>x.type==='place'
+    ?`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">●</span><span><span class="t">${esc(x.p[0])}</span><br><span class="s">Lugar · te buscamos la mejor parada</span></span></button>`
+    :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4])}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`).join('');
+  $('results').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=all[+b.dataset.i];
+    if(x.type==='place')planPlace(x.p[0],x.p[1],x.p[2]);else planStop(x.s[0])};
+}
+function lineNames(id){return [...new Set(routesAt(id).map(o=>o.r.n))].join(', ')||'—'}
+$('q').addEventListener('input',search);
+$('places').innerHTML=PLACES.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p[0])}</button>`).join('');
+$('places').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=PLACES[+b.dataset.i];planPlace(p[0],p[1],p[2])}});
+
+// Plan
+function planPlace(name,lat,lon){
+  st={...st,dest:{name,lat,lon},stop:null,route:null};
+  const all=D.stops.map(s=>({s,m:dist(lat,lon,s[2],s[3])})).filter(o=>routesAt(o.s[0]).length).sort((a,b)=>a.m-b.m);
+  const near=all.slice(0,3);
+  // Añade la estación de metro o tren más cercana (hasta 1,5 km) si no está ya
+  const rail=all.find(o=>o.m<1500&&routesAt(o.s[0]).some(x=>x.r.m!=='bus'));
+  if(rail&&!near.includes(rail))near.push(rail);
+  $('planTitle').textContent=name;$('stopLbl').textContent='Paradas más cercanas a tu destino';
+  $('stopOpts').innerHTML=near.map((o,i)=>`<button class="row" data-id="${esc(o.s[0])}"><span class="pill" style="background:${i?'var(--soft)':'var(--acc)'};color:${i?'var(--ink)':'var(--on)'}">${i?esc(o.s[4]):'★'}</span><span><span class="t">${esc(o.s[1])}</span><br><span class="s">${i?'':'Mejor opción · '}${esc([...new Set(routesAt(o.s[0]).map(x=>x.r.a))].join(', '))} · ${fmtM(o.m)} a pie</span></span></button>`).join('');
+  show('s-plan');pickStop(near[0].s[0]);
+}
+function planStop(id){
+  const s=S[id];st={...st,dest:{name:s[1],lat:s[2],lon:s[3]},stop:null,route:null};
+  $('planTitle').textContent=s[1];$('stopLbl').textContent='Parada';
+  $('stopOpts').innerHTML=`<button class="row" data-id="${esc(id)}"><span class="pill" style="background:var(--acc);color:var(--on)">${esc(s[4])}</span><span class="t">${esc(s[1])}</span></button>`;
+  show('s-plan');pickStop(id);
+}
+$('stopOpts').addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)pickStop(b.dataset.id)});
+function pickStop(id){
+  st.stop=id;
+  for(const b of $('stopOpts').querySelectorAll('.row'))b.style.background=b.dataset.id===id?'var(--soft)':'';
+  const rs=routesAt(id);
+  $('lineOpts').innerHTML=rs.length?rs.map((o,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:${esc(o.r.c)};color:${esc(o.r.tc)}">${esc(o.r.n)}</span><span><span class="t">Dirección ${esc(o.r.d[o.i].h)}</span><br><span class="s">${esc(o.r.a)} · ${esc(o.r.l)}</span></span></button>`).join(''):'<div class="row muted">Ninguna línea para aquí.</div>';
+  $('lineOpts').onclick=e=>{const b=e.target.closest('.row[data-i]');if(b)pickLine(rs[+b.dataset.i],b)};
+  $('cfg').hidden=true;
+  if(rs.length===1)pickLine(rs[0],$('lineOpts').firstElementChild);
+}
+function pickLine(o,btn){
+  st.route=o.r;st.dir=o.i;
+  for(const b of $('lineOpts').querySelectorAll('.row'))b.style.background=b===btn?'var(--soft)':'';
+  const seq=o.r.d[o.i].s,ti=seq.indexOf(st.stop);
+  $('from').innerHTML=seq.slice(0,ti).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
+  $('from').value=String(Math.max(0,ti-6));
+  $('preOpts').innerHTML=[[0,'Solo al llegar'],[1,'1 parada antes'],[2,'2 paradas antes']].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${v===st.pre}">${t}</button>`).join('');
+  $('cfg').hidden=false;summary();
+  $('cfg').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('preOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.pre=+b.dataset.v;for(const c of $('preOpts').children)c.setAttribute('aria-pressed',c===b)});
+$('from').addEventListener('change',summary);
+function summary(){
+  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
+  pill($('sumPill'),st.route);
+  $('sumT').textContent='Bájate en '+S[st.stop][1];
+  const tt=st.route.d[st.dir].t,eta=tt?Math.round(tt[ti]-tt[fi]):null;
+  $('sumS').textContent=(ti-fi)+' paradas desde '+S[seq[fi]][1]+(eta!=null?' · ~'+eta+' min':'');
+  $('mins').value=st.route.m==='metro'&&eta!=null?eta+1:0;
+  $('metroNote').hidden=st.route.m!=='metro';
+}
+$('back1').addEventListener('click',()=>show('s-dest'));
+
+// Guardados
+function drawFavs(){
+  const f=store.get('favs',[]).filter(x=>S[x.stop]);
+  $('favWrap').hidden=!f.length;
+  $('favs').innerHTML=f.map((x,i)=>{const r=ROUTES.find(r=>r.n===x.n);return `<button class="row" data-i="${i}"><span class="pill" style="background:${esc(r?r.c:'#555')};color:${esc(r?r.tc:'#fff')}">${esc(x.n)}</span><span><span class="t">${esc(x.name)}</span><br><span class="s">Bájate en ${esc(S[x.stop][1])}</span></span></button>`}).join('');
+  $('favs').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=f[+b.dataset.i];
+    const r=ROUTES.find(r=>r.n===x.n);planStop(x.stop);$('planTitle').textContent=x.name;
+    const rs=routesAt(x.stop),k=rs.findIndex(o=>o.r===r&&o.i===x.dir);
+    if(k>=0)pickLine(rs[k],$('lineOpts').children[k]);};
+}
+$('fav').addEventListener('click',()=>{const f=store.get('favs',[]);f.unshift({name:st.dest.name,stop:st.stop,n:st.route.n,dir:st.dir});store.set('favs',f.slice(0,6));drawFavs();$('fav').textContent='Guardado ✓'});
+
+// Sonido
+let ac=null,beepT=null,vibT=null;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f,t,len,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.setValueAtTime(vol,t+len-.02);g.gain.linearRampToValueAtTime(0,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+function chime(){if(!ac)return;const t=ac.currentTime;tone(660,t,.15,.25);tone(880,t+.2,.25,.25);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function startAlarm(name,sub){
+  $('aStop').textContent=name;$('aSub').textContent=sub;$('alarm').hidden=false;
+  const t0=Date.now();
+  const loop=()=>{if(!ac)return;const v=Math.min(1,.25+(Date.now()-t0)/20000),t=ac.currentTime;
+    for(let i=0;i<4;i++)tone(i%2?740:988,t+i*.18,.14,v*.5)};
+  unlock();loop();beepT=setInterval(loop,1100);
+  try{navigator.vibrate&&navigator.vibrate([600,300,600,300,600])}catch(e){}
+  vibT=setInterval(()=>{try{navigator.vibrate&&navigator.vibrate([600,300,600])}catch(e){}},1800);
+}
+function stopAlarm(){clearInterval(beepT);clearInterval(vibT);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){};$('alarm').hidden=true}
+$('ok').addEventListener('click',()=>{stopAlarm();if(trip&&trip.done)endTrip()});
+$('test').addEventListener('click',()=>{unlock();startAlarm(S[st.stop][1],'Prueba de alarma')});
+
+// Viaje
+let wake=null;
+async function lock(){try{wake=await navigator.wakeLock.request('screen');$('wlS').textContent='Siempre on'}catch(e){$('wlS').textContent='Manual'}}
+function startTrip(){
+  unlock();
+  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,mins=Math.max(0,+$('mins').value||0);
+  trip={tt:st.route.d[st.dir].t||null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false};
+  pill($('tPill'),st.route);$('tHead').textContent='Hacia '+st.route.d[st.dir].h;
+  $('bkS').textContent=mins?mins+' min':'No';
+  if(mins)trip.bk=setTimeout(()=>fire('Alarma por tiempo'),mins*60000);
+  $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
+  show('s-trip');draw();lock();
+  if(navigator.geolocation){
+    try{trip.watch=navigator.geolocation.watchPosition(onPos,()=>noGps(),{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){noGps()}
+  }else noGps();
+}
+function noGps(){if(!trip||trip.gps)return;$('gpsS').textContent='Sin acceso';$('noGps').hidden=false}
+function onPos(p){
+  if(!trip||trip.sim)return;trip.gps=true;$('noGps').hidden=true;
+  const {latitude:a,longitude:b,accuracy:acc}=p.coords;$('gpsS').textContent='± '+Math.round(acc)+' m';
+  let best=trip.cur,bm=1e12;
+  for(let i=trip.cur;i<=trip.ti;i++){const s=S[trip.seq[i]],m=dist(a,b,s[2],s[3]);if(m<bm){bm=m;best=i}}
+  trip.cur=best;const t=S[trip.seq[trip.ti]],m=dist(a,b,t[2],t[3]);
+  draw();$('dist').textContent=fmtM(m)+' hasta la parada';
+  if(m<250||(trip.cur>=trip.ti&&m<500))fire('Llegando');
+}
+function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);draw();if(trip.cur>=trip.ti)fire('Llegando')}
+function draw(){
+  const left=trip.ti-trip.cur;
+  $('left').textContent=left;
+  if(!trip.gps){const c=S[trip.seq[trip.cur]],g=S[trip.seq[trip.ti]],tt=trip.tt;$('dist').textContent=fmtM(dist(c[2],c[3],g[2],g[3]))+' hasta la parada'+(tt?' · ~'+Math.round(tt[trip.ti]-tt[trip.cur])+' min':'')}$('leftTxt').textContent=left===1?'parada para bajar':'paradas para bajar';
+  const a=Math.max(0,trip.cur-1),rows=[];
+  for(let i=a;i<=trip.ti;i++){
+    if(i>trip.cur+1&&i<trip.ti-trip.pre&&trip.ti-trip.cur>5){if(i===trip.cur+2)rows.push(`<div><i style="background:none"></i>… ${trip.ti-trip.pre-i} paradas más</div>`);continue}
+    const n=esc(S[trip.seq[i]][1]),c=i===trip.ti?'tg':i===trip.cur?'now':'';
+    const tag=i===trip.ti?' · bájate aquí':i===trip.cur?' · estás aquí':(trip.pre&&i===trip.ti-trip.pre?' · primer aviso':'');
+    rows.push(`<div class="${c}"><i></i>${n}${tag}</div>`);
+  }
+  $('tl').innerHTML=rows.join('');
+  if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
+}
+function fire(sub){if(!trip||trip.done)return;trip.done=true;clearInterval(trip.sim);startAlarm(S[trip.seq[trip.ti]][1],sub)}
+function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};trip=null;show('s-dest')}
+$('go').addEventListener('click',startTrip);
+$('plus').addEventListener('click',advance);
+$('sim').addEventListener('click',()=>{if(!trip||trip.sim)return;unlock();$('gpsS').textContent='Simulado';$('noGps').hidden=true;$('sim').disabled=true;trip.sim=setInterval(advance,2500)});
+$('stop').addEventListener('click',()=>{stopAlarm();endTrip()});
+
+// Inicio
+setSkin(store.get('skin','nube'));
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;drawFavs();$('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—'}).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});
+}
+</script>
+</body>
+</html>

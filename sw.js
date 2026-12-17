@@ -1,6 +1,6 @@
 // Service worker de NextStop360: permite instalar la app y usarla sin conexión.
 // Cambia CACHE en cada versión para que los móviles descarguen los archivos nuevos.
-const CACHE = 'nextstop360-v0.6.0';
+const CACHE = 'nextstop360-v0.8.0';
 const FILES = [
   './', 'index.html', 'data.json', 'manifest.webmanifest',
   'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
@@ -37,4 +37,25 @@ self.addEventListener('fetch', e => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request).then(r => r || caches.match('index.html'))));
+});
+
+// Avisos push: «Gerard ha llegado»
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'NextStop360', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'NextStop360', {
+    body: d.body || '', tag: d.tag || 'ns360', renotify: true,
+    icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200],
+    data: { url: d.url || './' }
+  }));
+});
+
+// Al tocar la notificación se abre (o se enfoca) la app en ese viaje
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL(e.notification.data && e.notification.data.url || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

@@ -183,7 +183,7 @@ button{cursor:pointer}
     <button class="chip" id="back2" style="margin-bottom:10px">← Otras opciones</button>
     <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center">
       <div class="pill" id="sumPill"></div>
-      <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div></div>
+      <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div><div class="muted" id="sumS2" hidden></div></div>
     </div>
     <div class="lbl" style="margin:16px 0 8px"><label for="from" id="fromLbl">Subes en</label></div>
     <select id="from" class="field"></select>
@@ -193,8 +193,11 @@ button{cursor:pointer}
     <div style="display:flex;gap:10px;align-items:center"><input id="mins" class="field" type="number" min="0" max="180" inputmode="numeric" value="0" style="width:96px"><span class="muted">minutos (0 = desactivada)</span></div>
     <div class="note" id="metroNote" style="margin-top:12px" hidden></div>
     <div class="lbl" style="margin:16px 0 8px">Avisar a otros (opcional)</div>
+    <label class="lbl" for="myName" style="display:block;margin-bottom:6px;font-weight:500">Tu nombre (aparece en el mensaje)</label>
+    <input id="myName" class="field" style="margin-bottom:10px" autocomplete="given-name" placeholder="Ej.: Gerard">
     <div class="card" id="contacts"></div>
     <div class="card" id="addForm" style="padding:14px;margin-top:8px" hidden>
+      <div class="muted" id="cNote" style="margin-bottom:10px" hidden>Este móvil no deja abrir la agenda desde la web (pasa en iPhone). Escribe el nombre y el número.</div>
       <label class="lbl" for="cName">Nombre</label>
       <input id="cName" class="field" style="margin:6px 0 10px" autocomplete="off" placeholder="Ej.: Mamá">
       <label class="lbl" for="cPhone">Móvil para WhatsApp (opcional)</label>
@@ -236,8 +239,9 @@ button{cursor:pointer}
     <div class="card tl" id="tl" style="margin-top:12px"></div>
     <div class="card" id="tripShare" style="padding:14px;margin-top:12px" hidden>
       <div style="font-weight:600">Comparte tu itinerario</div>
-      <div class="muted" style="margin:2px 0 10px">Envíalo ahora. Al llegar te ayudaremos a avisar de que ya estás.</div>
+      <div class="muted" style="margin:2px 0 10px">Les llega por WhatsApp con un enlace para seguir tu viaje en NextStop360. Al llegar te ayudamos a avisar de que ya estás.</div>
       <div class="chips" id="tripShareBtns"></div>
+      <button class="chip" id="previewFollow" style="margin-top:8px">Ver lo que verán ellos</button>
     </div>
     <div class="stat" style="margin-top:12px">
       <div>GPS<b id="gpsS">Buscando…</b></div>
@@ -253,6 +257,31 @@ button{cursor:pointer}
     </div>
     <p class="muted" style="font-size:13px;text-align:center">Deja la pantalla encendida y el volumen alto mientras dure el viaje.</p>
   </section>
+  <section id="s-xfer" hidden>
+    <div style="text-align:center;padding:20px 0 6px">
+      <div class="lbl">Transbordo</div>
+      <h2 style="margin:6px 0 4px;font-size:28px;line-height:1.15" id="xT"></h2>
+      <div class="muted" id="xS"></div>
+    </div>
+    <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center;margin-top:10px"><span id="xPill"></span><div><div style="font-weight:600" id="xL"></div><div class="muted" id="xL2"></div></div></div>
+    <button class="btn" id="xGo" style="margin-top:16px">Ya he subido: activar aviso</button>
+    <button class="btn sec" id="xEnd" style="margin-top:10px">Terminar viaje</button>
+  </section>
+
+  <section id="s-follow" hidden>
+    <div class="lbl" style="margin-top:6px">Siguiendo un viaje</div>
+    <h2 style="margin:4px 0 2px;font-size:28px;line-height:1.15" id="fT"></h2>
+    <div class="muted" id="fS"></div>
+    <div class="cnt" style="margin-top:8px"><div class="big" id="fLeft">–</div><div><h2 style="margin:0;font-size:22px;line-height:1.15" id="fLeftTxt"></h2><div class="muted" id="fEta"></div></div></div>
+    <div id="fmap" style="isolation:isolate;height:260px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-top:12px;overflow:hidden" aria-label="Mapa del viaje"></div>
+    <div class="note" id="fNote" style="margin-top:10px;font-size:13px">Posición estimada según el horario oficial, no es su GPS.</div>
+    <button class="btn" id="fNotify" style="margin-top:10px" hidden>Avisarme cuando llegue</button>
+    <div class="muted" id="fNotifyS" style="font-size:13px;margin-top:6px" hidden></div>
+    <div class="card tl" id="fTl" style="margin-top:12px"></div>
+    <button class="btn" id="fInstall" style="margin-top:14px">Instalar NextStop360</button>
+    <button class="btn sec" id="fHome" style="margin-top:10px">Ir a la app</button>
+  </section>
+
   <section id="s-done" hidden>
     <div style="text-align:center;padding:24px 0 8px">
       <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
@@ -325,9 +354,16 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v0.6.0';
+const VERSION = 'v0.8.0';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
+// Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
+const SB_URL = 'https://tvfcohlmputcscmqyllw.supabase.co';
+const SB_KEY = 'sb_publishable_QvPHDQ6dEvkTzUUj3Rru7Q_FiFBjKiL';
+async function sb(fn,body){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  if(!r.ok)throw new Error(fn+' '+r.status);const t=await r.text();return t?JSON.parse(t):null;
+}
 const MODE = {metro:'Metro',tren:'Tren',bus:'Bus'};
 const WALK = 900;           // metros máximos a pie hasta/desde la parada
 const MPM = 80;             // metros por minuto andando
@@ -344,7 +380,7 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(
 const pillHtml = r => `<span class="pill" style="background:${esc(r.c)};color:${esc(r.tc||'#fff')}">${esc(r.n)}</span>`;
 const pill = (el,r) => {el.textContent=r.n;el.style.background=r.c;el.style.color=r.tc||'#fff'};
 
-function show(id){for(const s of ['s-dest','s-quick','s-plan','s-cfg','s-trip','s-done'])$(s).hidden=s!==id;$('origPanel').hidden=true;window.scrollTo(0,0)}
+function show(id){for(const s of ['s-dest','s-quick','s-plan','s-cfg','s-trip','s-xfer','s-follow','s-done'])$(s).hidden=s!==id;$('origPanel').hidden=true;window.scrollTo(0,0)}
 
 // Colores
 function setSkin(k){document.documentElement.dataset.skin=k;store.set('skin',k);drawSkins()}
@@ -372,7 +408,7 @@ function search(){
   const v=norm($('q').value.trim());
   if(v.length<2||!D){$('results').hidden=true;return}
   const pl=PLACES.filter(p=>norm(p[0]).includes(v)).map(p=>({type:'place',p}));
-  const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).slice(0,8).map(s=>({type:'stop',s}));
+  const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).map(s=>({s,k:(norm(s[1]).startsWith(v)?0:norm(s[1]).includes(' '+v)?1:2)*1000+s[1].length})).sort((a,b)=>a.k-b.k).slice(0,8).map(x=>({type:'stop',s:x.s}));
   const all=[...pl,...sp];
   $('results').hidden=false;
   if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre o elige en el mapa.</span></div>';return}
@@ -397,21 +433,49 @@ function rideMin(r,di,i,j){
   let m=0;for(let k=i;k<j;k++){const a=S[d.s[k]],b=S[d.s[k+1]];m+=dist(a[2],a[3],b[2],b[3])}
   return m/(r.m==='bus'?250:550)+(j-i)*0.4;
 }
+const XFER=300, XPEN=5; // transbordo: máximo 300 m a pie y 5 min de espera estimada
 function options(){
   const o=st.origin,d=st.dest;
   const O=nearStops(o.lat,o.lon,WALK),Dn=nearStops(d.lat,d.lon,WALK);
   const dm=new Map(Dn.map(x=>[x.id,x.m]));if(d.stop)dm.set(d.stop,0);
-  const best=new Map();
+  const direct=new Map(),first=new Map();
+  // Desde el origen: viajes directos y paradas donde se puede hacer transbordo
   for(const a of O)for(const [ri,di,pos] of IDX[a.id]){
-    const r=ROUTES[ri],seq=r.d[di].s;
+    const r=ROUTES[ri],seq=r.d[di].s,c=cum(r,di),w1=walkMin(a.m);
     for(let j=pos+1;j<seq.length;j++){
-      if(!dm.has(seq[j]))continue;
-      const w1=walkMin(a.m),w2=dm.get(seq[j])?walkMin(dm.get(seq[j])):0,ride=rideMin(r,di,pos,j);
-      const total=w1+ride+w2,key=ri+'|'+di,old=best.get(key);
-      if(!old||total<old.total)best.set(key,{ri,di,i:pos,j,w1,w2,ride,total});
+      const t=w1+c[j]-c[pos],id=seq[j];
+      if(dm.has(id)){const w2=dm.get(id)?walkMin(dm.get(id)):0,k=ri+'|'+di,old=direct.get(k);
+        if(!old||t+w2<old.total)direct.set(k,{legs:[{ri,di,i:pos,j}],w1,w2,xw:0,total:t+w2})}
+      const old=first.get(id);if(!old||t<old.t)first.set(id,{t,ri,di,i:pos,j,w1});
     }
   }
-  return [...best.values()].sort((a,b)=>a.total-b.total).slice(0,6);
+  // Hacia el destino: paradas desde las que se llega con una sola línea
+  const last=new Map(),grid=new Map(),G=0.003,cell=(a,b)=>Math.round(a/G)+'|'+Math.round(b/G);
+  for(const [did,dmv] of dm)for(const [ri,di,pos] of (IDX[did]||[])){
+    const r=ROUTES[ri],seq=r.d[di].s,c=cum(r,di),w2=dmv?walkMin(dmv):0;
+    for(let i=0;i<pos;i++){const t=c[pos]-c[i]+w2,id=seq[i],old=last.get(id);if(!old||t<old.t)last.set(id,{t,ri,di,i,j:pos,w2})}
+  }
+  for(const id of last.keys()){const k=cell(S[id][2],S[id][3]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(id)}
+  // Transbordo: bajar en X, andar hasta Y y subir a otra línea
+  const xf=new Map();
+  for(const [x,f] of first){
+    const s=S[x],gx=Math.round(s[2]/G),gy=Math.round(s[3]/G);
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const y of grid.get((gx+a)+'|'+(gy+b))||[]){
+      const l=last.get(y);if(l.ri===f.ri)continue;
+      const m=x===y?0:dist(s[2],s[3],S[y][2],S[y][3]);if(m>XFER)continue;
+      const xw=m?walkMin(m):0,total=f.t+xw+XPEN+l.t,k=f.ri+'|'+f.di+'|'+l.ri+'|'+l.di,old=xf.get(k);
+      if(!old||total<old.total)xf.set(k,{legs:[{ri:f.ri,di:f.di,i:f.i,j:f.j},{ri:l.ri,di:l.di,i:l.i,j:l.j}],w1:f.w1,w2:l.w2,xw,total});
+    }
+  }
+  // Agrupa opciones que hacen el mismo recorrido (misma parada de subida y bajada); las demás líneas se citan como alternativa
+  const group=list=>{const m=new Map();for(const x of list.sort((a,b)=>a.total-b.total)){
+    const k=x.legs.map(l=>{const sq=ROUTES[l.ri].d[l.di].s;return ROUTES[l.ri].m+':'+sq[l.i]+'>'+sq[l.j]}).join('|');
+    const g=m.get(k);if(!g){x.alt=[];m.set(k,x)}else{const n=ROUTES[x.legs[0].ri].n;if(n!==ROUTES[g.legs[0].ri].n&&!g.alt.includes(n))g.alt.push(n)}}
+    return [...m.values()]};
+  const D1=group([...direct.values()]),X1=group([...xf.values()]);
+  // Los transbordos se ofrecen si no hay trayecto directo o si son más rápidos que el mejor directo
+  const X2=X1.filter(x=>!D1.length||x.total<D1[0].total);
+  return [...D1.slice(0,4),...X2.slice(0,3)].sort((a,b)=>a.total-b.total).slice(0,6);
 }
 function setDest(name,lat,lon,stop){
   st.dest={name,lat,lon,stop:stop||null};$('q').value='';$('results').hidden=true;
@@ -428,27 +492,38 @@ function plan(){
   const o=st.origin,d=st.dest,direct=dist(o.lat,o.lon,d.lat,d.lon);
   if(direct<400){$('noOpts').hidden=false;$('noOpts').textContent='Estás a '+fmtM(direct)+' del destino: mejor ir andando (unos '+walkMin(direct)+' min).';return}
   const ops=options();st.ops=ops;
-  if(!ops.length){$('noOpts').hidden=false;$('noOpts').textContent='No hay ninguna línea directa con paradas a menos de '+fmtM(WALK)+' a pie del origen y del destino. Prueba a elegir un punto de partida o de llegada más cerca de una parada. Los trayectos con transbordo llegarán en la próxima versión.';return}
+  if(!ops.length){$('noOpts').hidden=false;$('noOpts').textContent='No encontramos ningún trayecto, ni directo ni con un transbordo, con paradas a menos de '+fmtM(WALK)+' a pie del origen y del destino. Prueba a elegir un punto de partida o de llegada más cerca de una parada.';return}
   $('opts').innerHTML='<div class="lbl" style="margin-top:16px">'+(ops.length>1?'Mejor opción y alternativas':'Mejor opción')+'</div>'+ops.map((x,k)=>{
-    const r=ROUTES[x.ri],dd=r.d[x.di],a=S[dd.s[x.i]],b=S[dd.s[x.j]],n=x.j-x.i;
+    const L=legInfo(x.legs),one=L.length===1;
+    const steps=[`<li>A pie ${x.w1} min hasta <b>${esc(L[0].a[1])}</b></li>`];
+    L.forEach((l,i)=>{
+      if(i)steps.push(`<li>Transbordo: ${x.xw?'anda '+x.xw+' min hasta':'en'} <b>${esc(l.a[1])}</b></li>`);
+      steps.push(`<li>${esc(MODE[l.r.m])} <b>${esc(l.r.n)}</b>${!i&&x.alt&&x.alt.length?' (o '+esc(x.alt.join(', '))+')':''} · ${l.n} ${l.n===1?'parada':'paradas'} · ~${l.min} min → bájate en <b>${esc(l.b[1])}</b></li>`);
+    });
+    if(x.w2)steps.push(`<li>A pie ${x.w2} min hasta el destino</li>`);
     return `<button class="opt${k?'':' best'}" data-k="${k}">
-      <div class="oh">${pillHtml(r)}<span style="font-weight:600">${esc(r.a)} · ${esc(dd.h)}</span>${k?'':'<span class="tag">Recomendada</span>'}<span class="tot">${Math.round(x.total)} min</span></div>
-      <ul class="steps"><li>A pie ${x.w1} min hasta <b>${esc(a[1])}</b></li><li>${n} ${n===1?'parada':'paradas'} · ~${Math.round(x.ride)} min en ${esc(MODE[r.m].toLowerCase())}</li><li>Bájate en <b>${esc(b[1])}</b>${x.w2?' y anda '+x.w2+' min':''}</li></ul>
+      <div class="oh">${L.map(l=>pillHtml(l.r)).join('<span aria-hidden="true">›</span>')}<span style="font-weight:600">${one?esc(L[0].r.a)+' · '+esc(L[0].dd.h):'1 transbordo'}</span>${k?'':'<span class="tag">Recomendada</span>'}<span class="tot">${Math.round(x.total)} min</span></div>
+      <ul class="steps">${steps.join('')}</ul>
     </button>`}).join('');
 }
+function legInfo(legs){return legs.map(l=>{const r=ROUTES[l.ri],dd=r.d[l.di],c=cum(r,l.di);return {r,dd,a:S[dd.s[l.i]],b:S[dd.s[l.j]],n:l.j-l.i,min:Math.round(c[l.j]-c[l.i])}})}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){st.noGps=!(st.origin&&st.origin.gps);pickOpt(st.ops[+b.dataset.k])}});
 $('needMap').addEventListener('click',()=>openMap('origin'));
 $('back1').addEventListener('click',()=>show('s-dest'));
 $('back2').addEventListener('click',()=>show(st.quick?'s-quick':'s-plan'));
 
 // Ajustes del aviso
+function setLeg(n){
+  st.leg=n;const l=st.legs[n];st.route=ROUTES[l.ri];st.dir=l.di;const seq=st.route.d[l.di].s;st.stop=seq[l.j];
+  $('from').innerHTML=seq.slice(0,l.j).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
+  $('from').value=String(l.i);
+}
 function pickOpt(x,quick){
   st.quick=!!quick;$('fromLbl').textContent=quick?'Parada de referencia':'Subes en';$('back2').textContent=quick?'← Cambiar línea':'← Otras opciones';
-  st.opt=x;st.route=ROUTES[x.ri];st.dir=x.di;const seq=st.route.d[x.di].s;st.stop=seq[x.j];
-  $('from').innerHTML=seq.slice(0,x.j).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
-  $('from').value=String(x.i);
+  st.opt=x;st.legs=x.legs||[{ri:x.ri,di:x.di,i:x.i,j:x.j}];setLeg(0);
   $('preOpts').innerHTML=[[0,'Solo al llegar'],[1,'1 parada antes'],[2,'2 paradas antes']].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${v===st.pre}">${t}</button>`).join('');
   $('fav').textContent='Guardar destino';
+  $('myName').value=store.get('me','');
   drawContacts();$('addForm').hidden=true;
   summary();show('s-cfg');
 }
@@ -458,7 +533,10 @@ function summary(){
   const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,tt=cum(st.route,st.dir);
   const eta=Math.round(tt[ti]-tt[fi]),real=!!st.route.d[st.dir].t;
   pill($('sumPill'),st.route);
-  $('sumT').textContent='Bájate en '+S[st.stop][1];
+  const more=st.legs.length>1&&st.leg<st.legs.length-1;
+  $('sumT').textContent=(more?'Tramo '+(st.leg+1)+': bájate en ':'Bájate en ')+S[st.stop][1];
+  $('sumS2').hidden=!more;
+  if(more){const n=legInfo([st.legs[st.leg+1]])[0];$('sumS2').textContent='Después: transbordo al '+MODE[n.r.m].toLowerCase()+' '+n.r.n+' en '+n.a[1]+' hasta '+n.b[1]+'. Te avisaremos también.'}
   $('sumS').textContent=(ti-fi)+' paradas desde '+S[seq[fi]][1]+' · ~'+eta+' min'+(real?'':' (estimado)');
   const metro=st.route.m==='metro',auto=metro||st.noGps;
   $('mins').value=auto?eta+1:0;
@@ -558,11 +636,13 @@ let notify=new Set();
 function drawContacts(){
   const cs=store.get('contacts',[]);
   $('contacts').innerHTML=cs.map((c,i)=>`<div class="row"><input type="checkbox" id="ct${i}" data-i="${i}" ${notify.has(i)?'checked':''} style="width:22px;height:22px;accent-color:var(--acc)"><label for="ct${i}" style="flex:1"><span class="t">${esc(c.name)}</span><br><span class="s">${c.phone?'WhatsApp '+esc(c.phone):'Eliges la app al enviar'}</span></label><button class="chip" data-del="${i}" aria-label="Quitar a ${esc(c.name)}">✕</button></div>`).join('')
-    +'<button class="row" id="addC"><span class="pill" style="background:var(--soft);color:var(--acc)">+</span><span class="t">Añadir persona</span></button>';
+    +'<button class="row" id="addPick"><span class="pill" style="background:var(--acc);color:var(--on)">☎</span><span><span class="t">Elegir de la agenda</span><br><span class="s">Se enviará por WhatsApp</span></span></button>'
+    +'<button class="row" id="addC"><span class="pill" style="background:var(--soft);color:var(--acc)">+</span><span class="t">Añadir a mano</span></button>';
 }
 $('contacts').addEventListener('change',e=>{const i=+e.target.dataset.i;if(e.target.checked)notify.add(i);else notify.delete(i)});
 $('contacts').addEventListener('click',e=>{
-  if(e.target.closest('#addC')){$('addForm').hidden=false;$('cName').focus();return}
+  if(e.target.closest('#addC')){$('cNote').hidden=true;$('addForm').hidden=false;$('cName').focus();return}
+  if(e.target.closest('#addPick')){pickFromPhone();return}
   const d=e.target.closest('[data-del]');if(!d)return;const cs=store.get('contacts',[]);cs.splice(+d.dataset.del,1);store.set('contacts',cs);notify=new Set();drawContacts();
 });
 $('cCancel').addEventListener('click',()=>{$('addForm').hidden=true});
@@ -571,19 +651,69 @@ $('cSave').addEventListener('click',()=>{
   const cs=store.get('contacts',[]);cs.push({name,phone:$('cPhone').value.trim()});store.set('contacts',cs);notify.add(cs.length-1);
   $('cName').value='';$('cPhone').value='';$('addForm').hidden=true;drawContacts();
 });
-function chosen(){const cs=store.get('contacts',[]);return [...notify].filter(i=>cs[i]).map(i=>cs[i])}
-function itinText(){
-  const left=trip?Math.max(0,trip.tt[trip.ti]-trip.tt[trip.cur]):0,eta=hhmm(new Date(Date.now()+left*60000)),r=st.route,d=r.d[st.dir];
-  return `Voy en ${MODE[r.m].toLowerCase()} ${r.n} (${r.a}) dirección ${d.h}. Me bajo en ${S[st.stop][1]}, llegada prevista sobre las ${eta}. Te aviso cuando llegue.\nEnviado con NextStop360`;
+async function pickFromPhone(){
+  if(!('contacts' in navigator&&navigator.contacts&&'select' in navigator.contacts)){$('cNote').hidden=false;$('addForm').hidden=false;$('cName').focus();return}
+  try{
+    const list=await navigator.contacts.select(['name','tel'],{multiple:true});
+    const cs=store.get('contacts',[]);
+    for(const c of list){
+      const name=(c.name&&c.name[0])||'Contacto',phone=(c.tel&&c.tel[0])||'';
+      let i=cs.findIndex(x=>x.name===name&&x.phone===phone);if(i<0){cs.push({name,phone});i=cs.length-1}
+      notify.add(i);
+    }
+    store.set('contacts',cs);drawContacts();
+  }catch(e){$('cNote').hidden=false;$('addForm').hidden=false}
 }
-function arrivedText(){return `Ya he llegado a ${S[st.stop][1]} (${hhmm(st.at||new Date())}).\nEnviado con NextStop360`}
+$('myName').addEventListener('change',()=>store.set('me',$('myName').value.trim()));
+function chosen(){const cs=store.get('contacts',[]);return [...notify].filter(i=>cs[i]).map(i=>cs[i])}
+const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+function followObj(){
+  const L=st.legs.map((l,k)=>{const r=ROUTES[l.ri],seq=r.d[l.di].s;return [r.a+'|'+r.n,l.di,seq[k===0&&trip&&st.leg===0?trip.ref:l.i],seq[l.j]]});
+  const last=st.legs[st.legs.length-1],ls=ROUTES[last.ri].d[last.di].s[last.j];
+  return {v:1,n:store.get('me',''),t0:trip&&st.leg===0?trip.t0:Date.now(),d:S[ls][1],legs:L};
+}
+function followCode(){return b64(JSON.stringify(followObj()))}
+function followLink(){return APP_URL?APP_URL+'?'+(st.live?'v='+st.live.id+'&':'')+'seguir='+followCode():''}
+
+// Viaje en directo: crea el viaje en el servidor y envía la posición mientras dura
+const LIVE_EVERY=20000;
+async function liveStart(){
+  if(st.live||!chosen().length)return;
+  try{const r=await sb('ns360_crear',{nombre:store.get('me',''),itinerario:followObj(),eta:etaDate().toISOString(),app_url:APP_URL||null});
+    if(r&&r.id){st.live={id:r.id,secreto:r.secreto,last:0};store.set('live',st.live)}}catch(e){}
+}
+function liveSend(estado,lat,lon,prec,force){
+  const L=st.live;if(!L)return;const now=Date.now();
+  if(!force&&now-L.last<LIVE_EVERY)return;L.last=now;
+  sb('ns360_actualizar',{id:L.id,secreto:L.secreto,lat:lat??null,lon:lon??null,prec:prec??null,estado,eta:etaDate().toISOString()}).catch(()=>{});
+  if(estado==='llegado'||estado==='cancelado'){st.live=null;store.set('live',null)}
+}
+function liveStop(){const s=trip&&S[trip.seq[trip.cur]];if(st.live)liveSend('en_camino',s?s[2]:null,s?s[3]:null,null,false)}
+function etaDate(){
+  let m=0;st.legs.forEach((l,k)=>{const c=cum(ROUTES[l.ri],l.di);
+    if(k<st.leg)return;
+    if(k===st.leg&&trip)m+=Math.max(0,trip.tt[trip.ti]-trip.tt[trip.cur]);else m+=c[l.j]-c[l.i]+(k?XPEN:0)});
+  return new Date(Date.now()+m*60000);
+}
+function itinText(){
+  const me=store.get('me',''),L=legInfo(st.legs),last=L[L.length-1];
+  let how=`${MODE[L[0].r.m].toLowerCase()} ${L[0].r.n} dirección ${L[0].dd.h}`;
+  if(L.length>1)how+=`, con transbordo en ${L[1].a[1]} al ${MODE[L[1].r.m].toLowerCase()} ${L[1].r.n}`;
+  const head=me?`${me} va en ${how} y se baja en ${last.b[1]}`:`Voy en ${how} y me bajo en ${last.b[1]}`;
+  const link=followLink();
+  return `${head}. Llegada prevista sobre las ${hhmm(etaDate())}.`+
+    (link?`\n\n${st.live?'Sigue el viaje en directo':'Sigue el viaje'}: ${link}\n(Se abre NextStop360${st.live?' y puedes pedir que te avise al llegar':''}. Si no la tienes, desde ahí puedes instalarla gratis.)`:`\n\n(El enlace para seguir el viaje se añadirá cuando la app esté publicada.)`)+
+    `\n\nEnviado con NextStop360`;
+}
+function arrivedText(){const me=store.get('me','');return `${me?me+' ya ha llegado':'Ya he llegado'} a ${S[st.stop][1]} (${hhmm(st.at||new Date())}).\nEnviado con NextStop360`}
 function shareButtons(textFn){
   return chosen().map((c,i)=>c.phone
-    ?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${esc(waUrl(c.phone,textFn()))}">Enviar a ${esc(c.name)}</a>`
+    ?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" target="_blank" rel="noopener" data-ph="${esc(c.phone)}" href="${esc(waUrl(c.phone,textFn()))}">Enviar a ${esc(c.name)}</a>`
     :`<button class="chip" data-share="1">Enviar a ${esc(c.name)}</button>`).join('')
     +'<button class="chip" data-share="1">Otra app…</button>';
 }
-$('tripShareBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
+$('tripShareBtns').addEventListener('click',e=>{const a=e.target.closest('a[data-ph]');if(a){a.href=waUrl(a.dataset.ph,itinText());return}if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
 $('doneBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(arrivedText(),'He llegado')});
 $('doneOk').addEventListener('click',()=>show('s-dest'));
 
@@ -664,7 +794,7 @@ function initTripMap(){
     L.polyline(pts,{color:r.c,weight:5,opacity:.85,renderer:rend}).addTo(tmap);
     pts.forEach((p,i)=>{if(i!==trip.ti)L.circleMarker(p,{radius:4,color:'#fff',weight:2,fillColor:'#16202E',fillOpacity:1,renderer:rend}).addTo(tmap)});
     L.circleMarker(pts[trip.ti],{radius:10,color:'#fff',weight:3,fillColor:'#D93A2B',fillOpacity:1}).addTo(tmap).bindTooltip('Bájate aquí',{permanent:true,direction:'top',offset:[0,-10]});
-    const from=Math.min(trip.cur,trip.ti);tmap.fitBounds(pts.slice(from,trip.ti+1),{padding:[30,30]});
+    const from=Math.min(trip.cur,trip.ti);tmap.fitBounds(pts.slice(from,trip.ti+1),{paddingTopLeft:[30,50],paddingBottomRight:[30,30]});
     tmap.on('dragstart',()=>{follow=false});
     const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0,true);
   });
@@ -684,12 +814,17 @@ function startTrip(){
   unlock();
   const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,mins=Math.max(0,+$('mins').value||0);
   trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false};
-  pill($('tPill'),st.route);$('tHead').textContent='Hacia '+st.route.d[st.dir].h;
+  pill($('tPill'),st.route);$('tHead').textContent=(st.legs.length>1?'Tramo '+(st.leg+1)+'/'+st.legs.length+' · ':'')+'Hacia '+st.route.d[st.dir].h;
   $('bkS').textContent=mins?mins+' min':'No';
   if(mins)trip.bk=setTimeout(()=>fire('Alarma por tiempo'),mins*60000);
   $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
   show('s-trip');draw();lock();initTripMap();
-  $('tripShare').hidden=false;$('tripShareBtns').innerHTML=shareButtons(itinText);
+  $('tripShare').hidden=st.leg>0;
+  if(st.leg===0){
+    st.live=null;$('tripShareBtns').innerHTML='<span class="muted">Preparando el enlace…</span>';
+    const t=setTimeout(()=>{$('tripShareBtns').innerHTML=shareButtons(itinText)},4000);
+    liveStart().then(()=>{clearTimeout(t);$('tripShareBtns').innerHTML=shareButtons(itinText);const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true)});
+  }else{const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true)}
   trip.tm=setInterval(tick,4000);
   if(navigator.geolocation){
     try{trip.watch=navigator.geolocation.watchPosition(onPos,()=>noGps(),{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){noGps()}
@@ -700,7 +835,7 @@ function tick(){
   if(!trip||trip.gps||trip.sim||trip.done)return;
   const el=(Date.now()-trip.t0)/60000,base=trip.tt[trip.ref];let k=trip.cur;
   while(k<trip.ti&&trip.tt[k+1]-base<=el)k++;
-  if(k!==trip.cur){trip.cur=k;draw();const c=S[trip.seq[k]];moveMe(c[2],c[3],0)}
+  if(k!==trip.cur){trip.cur=k;draw();const c=S[trip.seq[k]];moveMe(c[2],c[3],0);liveSend('en_camino',c[2],c[3],null,true)}
   if(el>=trip.tt[trip.ti]-base-0.5)fire('Llegando (según el horario)');
 }
 function onPos(p){
@@ -709,10 +844,10 @@ function onPos(p){
   let best=trip.cur,bm=1e12;
   for(let i=0;i<=trip.ti;i++){const s=S[trip.seq[i]],m=dist(a,b,s[2],s[3]);if(m<bm){bm=m;best=i}}
   trip.cur=best;const t=S[trip.seq[trip.ti]],m=dist(a,b,t[2],t[3]);
-  draw();$('dist').textContent=fmtM(m)+' hasta la parada';moveMe(a,b,acc);
+  draw();$('dist').textContent=fmtM(m)+' hasta la parada';moveMe(a,b,acc);liveSend('en_camino',a,b,acc,false);
   if(m<250||(trip.cur>=trip.ti&&m<500))fire('Llegando');
 }
-function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);trip.t0=Date.now()-(trip.tt[trip.cur]-trip.tt[trip.ref])*60000;draw();const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0);if(trip.cur>=trip.ti)fire('Llegando')}
+function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);trip.t0=Date.now()-(trip.tt[trip.cur]-trip.tt[trip.ref])*60000;draw();const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0);if(!trip.gps)liveSend('en_camino',c[2],c[3],null,true);if(trip.cur>=trip.ti)fire('Llegando')}
 function draw(){
   const left=trip.ti-trip.cur;
   $('left').textContent=left;$('leftTxt').textContent=left===1?'parada para bajar':'paradas para bajar';
@@ -727,8 +862,15 @@ function draw(){
   $('tl').innerHTML=rows.join('');
   if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
 }
-function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);startAlarm(S[trip.seq[trip.ti]][1],sub)}
+function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);const more=st.leg<st.legs.length-1;{const g=S[trip.seq[trip.ti]];liveSend(more?'transbordo':'llegado',g[2],g[3],null,true)}startAlarm(S[trip.seq[trip.ti]][1],more?'Transbordo: aquí cambias de línea':sub)}
 function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}
+  if(trip.done&&st.leg<st.legs.length-1){
+    const n=legInfo([st.legs[st.leg+1]])[0],here=S[st.stop],m=dist(here[2],here[3],n.a[2],n.a[3]);
+    $('xT').textContent='Cambia al '+MODE[n.r.m].toLowerCase()+' '+n.r.n;
+    $('xS').textContent=m>30?'Anda unos '+walkMin(m)+' min hasta '+n.a[1]:'En la misma parada: '+n.a[1];
+    $('xPill').innerHTML=pillHtml(n.r);$('xL').textContent='Dirección '+n.dd.h;$('xL2').textContent=n.n+' paradas hasta '+n.b[1]+' · ~'+n.min+' min';
+    trip=null;show('s-xfer');return;
+  }
   if(trip.done){
     st.at=trip.at;
     $('doneTxt').textContent=S[st.stop][1]+' · '+hhmm(trip.at);
@@ -741,9 +883,123 @@ function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.wat
   }
   trip=null;show('s-dest')}
 $('go').addEventListener('click',startTrip);
+$('xGo').addEventListener('click',()=>{setLeg(st.leg+1);summary();startTrip()});
+$('xEnd').addEventListener('click',()=>{liveSend('cancelado',null,null,null,true);show('s-dest')});
 $('plus').addEventListener('click',advance);
 $('sim').addEventListener('click',()=>{if(!trip||trip.sim)return;unlock();$('gpsS').textContent='Simulado';$('noGps').hidden=true;$('sim').disabled=true;trip.sim=setInterval(advance,2500)});
-$('stop').addEventListener('click',()=>{stopAlarm();endTrip()});
+$('stop').addEventListener('click',()=>{stopAlarm();if(trip&&!trip.done)liveSend('cancelado',null,null,null,true);endTrip()});
+
+// Seguir el viaje de otra persona: ?v=<id> (en directo, servidor) y ?seguir=<código> (estimado con el horario)
+let fv=null,fmap=null,fme=null,facc=null,fT=null;
+function parseLegs(o){
+  const legs=[];
+  for(const [key,di,from,to] of (o&&o.legs)||[]){
+    const r=ROUTES.find(x=>x.a+'|'+x.n===key),d=r&&r.d[di];if(!d)return null;
+    const i=d.s.indexOf(from),j=d.s.indexOf(to);if(i<0||j<=i)return null;
+    legs.push({r,di,i,j,c:cum(r,di),seq:d.s});
+  }
+  return legs.length?legs:null;
+}
+function openFollow(code,liveId){
+  let o=null;if(code){try{o=JSON.parse(unb64(code))}catch(e){}}
+  const legs=parseLegs(o);
+  if(!legs&&!liveId){toast('El enlace de seguimiento no es válido o la línea ya no existe.');return}
+  fv={n:(o&&o.n)||'Tu contacto',t0:o?o.t0:Date.now(),legs,live:liveId?{id:liveId,data:null,prev:null}:null};
+  show('s-follow');setupFollow();
+  clearInterval(fT);fT=setInterval(pollFollow,10000);pollFollow();
+  $('fNotify').hidden=!liveId;$('fNotifyS').hidden=true;
+}
+function setupFollow(){
+  if(fv.legs){$('fT').textContent=fv.n+' va de camino';$('fS').textContent=fv.legs.map(l=>MODE[l.r.m]+' '+l.r.n+' → '+S[l.seq[l.j]][1]).join(' · ')}
+  drawFollow();
+  loadLeaflet(()=>{
+    const L=window.L;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}
+    fmap=L.map('fmap',{preferCanvas:true,zoomControl:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(fmap);
+    const all=[];
+    for(const l of fv.legs||[]){const pts=l.seq.slice(l.i,l.j+1).map(id=>[S[id][2],S[id][3]]);all.push(...pts);L.polyline(pts,{color:l.r.c,weight:5,opacity:.85}).addTo(fmap)}
+    if(all.length){const g=all[all.length-1];L.circleMarker(g,{radius:10,color:'#fff',weight:3,fillColor:'#D93A2B',fillOpacity:1}).addTo(fmap).bindTooltip('Destino',{permanent:true,direction:'top',offset:[0,-10]});
+      fmap.fitBounds(all,{paddingTopLeft:[30,50],paddingBottomRight:[30,30]})}else fmap.setView([39.5759,2.6542],12);
+    drawFollow();
+  });
+}
+async function pollFollow(){
+  if(!fv)return;
+  if(fv.live){
+    try{
+      const d=await sb('ns360_ver',{id:fv.live.id});
+      if(d){
+        const was=fv.live.data&&fv.live.data.estado;fv.live.data=d;fv.live.ok=true;
+        if(!fv.legs){fv.legs=parseLegs(d.itinerario);if(d.nombre)fv.n=d.nombre;if(fv.legs)setupFollow()}
+        if(d.nombre)fv.n=d.nombre;
+        if(was&&was!=='llegado'&&d.estado==='llegado'){unlock();chime();toast(fv.n+' ha llegado')}
+      }else fv.live.ok=false;
+    }catch(e){fv.live.ok=false}
+  }
+  drawFollow();
+}
+function drawFollow(){
+  if(!fv)return;
+  const live=fv.live&&fv.live.ok&&fv.live.data,d=live?fv.live.data:null;
+  if(!fv.legs){$('fT').textContent='Cargando el viaje…';return}
+  const lastLeg=fv.legs[fv.legs.length-1],dest=S[lastLeg.seq[lastLeg.j]][1];
+  let k=0,pos=null,done=false,arrive,lat=null,lon=null,prec=null;
+  if(live){
+    // En directo: la parada más cercana a su posición en el recorrido
+    done=d.estado==='llegado';arrive=d.eta?new Date(d.eta).getTime():null;
+    if(d.lat!=null){lat=d.lat;lon=d.lon;prec=d.prec;let bm=1e12;
+      fv.legs.forEach((l,kk)=>{for(let x=l.i;x<=l.j;x++){const s=S[l.seq[x]],m=dist(lat,lon,s[2],s[3]);if(m<bm){bm=m;k=kk;pos=x}}})}
+    if(pos===null){k=0;pos=fv.legs[0].i}
+    if(d.estado==='cancelado'){$('fT').textContent=fv.n+' ha cancelado el viaje'}else $('fT').textContent=fv.n+(done?' ha llegado':' va de camino');
+    const ago=Math.max(0,Math.round((new Date(d.ahora)-new Date(d.actualizado))/1000));
+    $('fNote').textContent=(prec!=null?'Posición en directo (GPS ±'+Math.round(prec)+' m)':'Posición aproximada (sin GPS, por ejemplo en el metro)')+' · actualizada hace '+(ago<60?ago+' s':Math.round(ago/60)+' min')+'.';
+  }else{
+    // Estimado con el horario
+    let el=(Date.now()-fv.t0)/60000;arrive=fv.t0;
+    for(const l of fv.legs)arrive+=(l.c[l.j]-l.c[l.i])*60000;arrive+=(fv.legs.length-1)*XPEN*60000;
+    for(k=0;k<fv.legs.length;k++){const l=fv.legs[k],dd=l.c[l.j]-l.c[l.i];if(el<dd){let x=l.i;while(x<l.j&&l.c[x+1]-l.c[l.i]<=el)x++;pos=x;break}el-=dd+XPEN;if(el<0){pos=fv.legs[k].j;break}}
+    done=Date.now()>=arrive||pos===null;
+    $('fT').textContent=fv.n+' va de camino';
+    $('fNote').textContent='Posición estimada según el horario oficial, no es su GPS.';
+  }
+  const l=fv.legs[Math.min(k,fv.legs.length-1)];if(pos===null)pos=l.j;
+  if(done){
+    $('fLeft').textContent='✓';
+    $('fLeftTxt').textContent=live?'Ha llegado a '+dest:'Debería haber llegado';
+    $('fEta').textContent=live&&d.llegada?'A las '+hhmm(new Date(d.llegada)):arrive?'Llegada prevista: '+hhmm(new Date(arrive)):'';
+    pos=l.j;
+  }else{
+    let left=l.j-pos;for(let m=k+1;m<fv.legs.length;m++)left+=fv.legs[m].j-fv.legs[m].i;
+    $('fLeft').textContent=left;$('fLeftTxt').textContent=left===1?'parada para llegar':'paradas para llegar';
+    $('fEta').textContent=(live&&d.estado==='transbordo'?'Haciendo transbordo · ':'')+(arrive?'Llegada prevista sobre las '+hhmm(new Date(arrive)):'');
+  }
+  const rows=[];for(let x=l.i;x<=l.j;x++){const c=x===l.j?'tg':x===pos?'now':'';rows.push(`<div class="${c}"><i></i>${esc(S[l.seq[x]][1])}${x===pos&&!done?(live&&prec!=null?' · aquí':' · aquí más o menos'):x===l.j?(k<fv.legs.length-1?' · transbordo':' · destino'):''}</div>`)}
+  $('fTl').innerHTML=rows.join('');
+  if(fmap&&window.L){
+    const L=window.L,p=lat!=null?[lat,lon]:[S[l.seq[pos]][2],S[l.seq[pos]][3]];
+    if(!fme){facc=L.circle(p,{radius:0,color:'#1E88E5',weight:1,fillOpacity:.12,interactive:false}).addTo(fmap);fme=L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:'#1E88E5',fillOpacity:1}).addTo(fmap)}
+    fme.setLatLng(p);facc.setLatLng(p).setRadius(prec||0);
+  }
+}
+// «Avisarme cuando llegue»: notificación push aunque la app esté cerrada
+const b64ToU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+$('fNotify').addEventListener('click',async()=>{
+  const st2=$('fNotifyS');st2.hidden=false;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    st2.textContent=ios&&!standalone()?'En iPhone los avisos solo funcionan con la app instalada: toca Compartir → Añadir a pantalla de inicio, ábrela desde ahí y vuelve a abrir este enlace.':'Este navegador no permite avisos. Deja esta página abierta y te avisará al llegar.';return}
+  try{
+    st2.textContent='Activando…';
+    if(await Notification.requestPermission()!=='granted'){st2.textContent='No has dado permiso para las notificaciones.';return}
+    const reg=await navigator.serviceWorker.ready,pub=await sb('ns360_vapid');
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(pub)});
+    await sb('ns360_seguir',{id:fv.live.id,sub:sub.toJSON()});
+    $('fNotify').textContent='Te avisaremos cuando llegue ✓';$('fNotify').disabled=true;st2.textContent='Recibirás una notificación aunque cierres la app.';
+  }catch(e){st2.textContent='No se pudo activar el aviso. Deja esta página abierta y te avisará al llegar.'}
+});
+$('previewFollow').addEventListener('click',()=>{openFollow(followCode(),st.live?st.live.id:null)});
+$('fInstall').addEventListener('click',()=>{$('sharePanel').hidden=false;window.scrollTo(0,0);$('installBtn').click()});
+$('fHome').addEventListener('click',()=>{clearInterval(fT);fv=null;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}if(trip)show('s-trip');else show('s-dest')});
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION;
@@ -751,6 +1007,8 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;
   ROUTES.forEach((r,ri)=>r.d.forEach((dd,di)=>dd.s.forEach((id,pos)=>{(IDX[id]=IDX[id]||[]).push([ri,di,pos])})));
   drawFavs();
+  const qp=new URLSearchParams(location.search),sg=qp.get('seguir'),vid=qp.get('v');
+  if(sg||(vid&&/^[0-9a-f-]{36}$/i.test(vid)))openFollow(sg,vid&&/^[0-9a-f-]{36}$/i.test(vid)?vid:null);
   $('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—';
 }).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});
 }

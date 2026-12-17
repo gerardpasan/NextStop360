@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NextStop360</title>
-<meta name="claude:search" content="Prototipo de app móvil que avisa con una alarma sonora cuando llegas a tu parada de autobús. Eliges destino o parada, la línea y el aviso suena al acercarte, con GPS o con un viaje simulado. Usa las paradas y líneas de la EMT de Palma y permite elegir entre varias paletas de color claras.">
+<meta name="claude:search" content="Prototipo de app móvil para Mallorca que planifica cómo llegar en metro, tren o autobús y avisa con una alarma sonora al llegar a tu parada. Eliges el destino escribiendo o sobre un mapa, la app recomienda la mejor opción y muestra alternativas. Usa paradas y líneas de EMT Palma y TIB y permite elegir entre varias paletas de color claras.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -44,6 +44,8 @@ button{cursor:pointer}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.field{width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 [hidden]{display:none!important}
 </style>
 <main class="app" id="app">
@@ -66,85 +68,150 @@ button{cursor:pointer}
   </section>
 
   <!-- 1. Destino -->
+  <style>
+  .search{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:0 14px;height:56px;margin-top:6px}
+  .search input{flex:1;border:0;background:transparent;font-size:16px;outline:none}
+  .orig{display:flex;align-items:center;gap:10px;padding:10px 14px}
+  .orig svg{flex:none}
+  </style>
   <section id="s-dest">
     <h1 style="margin:8px 0 4px;font-size:34px;line-height:1.08">¿A dónde vas?</h1>
-    <p class="muted" style="margin:0 0 16px">Escribe un lugar, una parada o una estación. Te decimos dónde bajar y te avisamos al llegar.</p>
-    <label class="lbl" for="q">Destino</label>
-    <div style="display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:0 14px;height:56px;margin-top:6px">
+    <p class="muted" style="margin:0 0 16px">Elige tu destino. Te recomendamos cómo ir y te avisamos cuando tengas que bajar.</p>
+    <button class="card" id="quickBtn" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:18px;color:var(--ink)">
+      <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span>
+      <span style="flex:1"><span style="font-weight:600;display:block">Ya voy en el bus, metro o tren</span><span class="muted">Solo avísame de mi parada</span></span>
+      <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
+    </button>
+    <label class="lbl" for="q">O planifica tu viaje: destino</label>
+    <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Ej.: Son Espases, Inca, UIB…" style="flex:1;border:0;background:transparent;font-size:16px;outline:none">
+      <input id="q" type="search" autocomplete="off" placeholder="Lugar, parada o estación">
     </div>
     <div class="card" id="results" style="margin-top:10px" hidden></div>
+    <button class="btn sec" id="mapDest" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Elegir en el mapa</button>
+    <div class="card orig" style="margin-top:14px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      <div style="flex:1"><div class="lbl">Desde</div><div id="origTxt" style="font-weight:500">Mi ubicación</div></div>
+      <button class="chip" id="origBtn">Cambiar</button>
+    </div>
     <div id="favWrap" style="margin-top:18px" hidden>
       <div class="lbl" style="margin-bottom:8px">Guardados</div>
       <div class="card" id="favs"></div>
     </div>
     <div style="margin-top:18px">
-      <div class="lbl" style="margin-bottom:8px">Lugares frecuentes en Palma</div>
+      <div class="lbl" style="margin-bottom:8px">Lugares frecuentes</div>
       <div class="chips" id="places"></div>
     </div>
     <p class="muted" style="font-size:13px;margin-top:18px">Autobús EMT Palma, metro, tren y autobús TIB de Mallorca. Datos: EMT Palma y TIB / Consorci de Transports de Mallorca (CC BY 4.0), actualizados el <span id="upd">…</span>.</p>
   </section>
 
-  <!-- 2. Mejor parada -->
-  <section id="s-plan" hidden>
-    <button class="chip" id="back1" style="margin-bottom:10px">← Cambiar destino</button>
-    <div class="muted">Destino</div>
-    <h2 id="planTitle" style="margin:0 0 12px;font-size:26px;line-height:1.15"></h2>
-    <div class="lbl" style="margin-bottom:8px" id="stopLbl">Paradas más cercanas</div>
-    <div class="card" id="stopOpts"></div>
-    <div class="lbl" style="margin:16px 0 8px">Línea en la que vas</div>
-    <div class="card" id="lineOpts"></div>
-    <div id="cfg" hidden>
-      <div class="lbl" style="margin:16px 0 8px"><label for="from">Subes en</label></div>
-      <select id="from" style="width:100%;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"></select>
-      <div class="lbl" style="margin:16px 0 8px">Primer aviso</div>
-      <div class="chips" id="preOpts"></div>
-      <div class="lbl" style="margin:16px 0 8px"><label for="mins">Alarma de respaldo por tiempo (para tramos sin GPS)</label></div>
-      <div style="display:flex;gap:10px;align-items:center"><input id="mins" type="number" min="0" max="120" inputmode="numeric" value="0" style="width:96px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px"><span class="muted">minutos (0 = desactivada)</span></div>
-      <div class="note" id="metroNote" style="margin-top:12px" hidden>Metro: parte del trayecto va bajo tierra y el GPS puede fallar. Hemos activado la alarma por tiempo con el horario oficial, más un minuto de margen.</div>
-      <div class="card" style="padding:14px;margin-top:16px;display:flex;gap:12px;align-items:center">
-        <div class="pill" id="sumPill"></div>
-        <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div></div>
-      </div>
-      <button class="btn" id="go" style="margin-top:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>Activar aviso</button>
-      <button class="btn sec" id="fav" style="margin-top:10px">Guardar este viaje</button>
+  <!-- Cambiar origen -->
+  <section class="card" id="origPanel" hidden aria-label="Punto de partida">
+    <div style="padding:14px 14px 4px" class="lbl">¿Desde dónde sales?</div>
+    <button class="row" id="useGps"><span class="pill" style="background:var(--soft);color:var(--acc)">◎</span><span class="t">Mi ubicación actual</span></button>
+    <button class="row" id="origMap"><span class="pill" style="background:var(--soft);color:var(--acc)">⌖</span><span class="t">Elegir en el mapa</span></button>
+  </section>
+
+  <!-- Solo avísame -->
+  <section id="s-quick" hidden>
+    <button class="chip" id="back3" style="margin-bottom:10px">← Inicio</button>
+    <h2 style="margin:0 0 6px;font-size:28px;line-height:1.1">Solo avísame</h2>
+    <p class="muted" id="qGps" style="margin:0 0 14px">Buscando tu ubicación…</p>
+    <div class="lbl" style="margin-bottom:8px">¿En qué vas?</div>
+    <div class="chips" id="qModes"></div>
+    <div id="qLinesWrap" hidden>
+      <div class="lbl" style="margin:16px 0 8px">Línea y dirección</div>
+      <div class="card" id="qLines"></div>
+    </div>
+    <div id="qStops" hidden>
+      <div class="card" style="padding:12px 14px;margin-top:16px;display:flex;gap:10px;align-items:center"><span id="qPill"></span><span style="font-weight:600" id="qHead"></span></div>
+      <div class="lbl" style="margin:16px 0 8px"><label for="qFrom" id="qFromLbl">¿En qué parada estás o cuál acabas de pasar?</label></div>
+      <select id="qFrom" class="field"></select>
+      <div class="lbl" style="margin:16px 0 8px"><label for="qTo">¿Dónde te bajas?</label></div>
+      <select id="qTo" class="field"></select>
+      <div class="muted" id="qEta" style="margin-top:8px"></div>
+      <button class="btn" id="qNext" style="margin-top:16px" disabled>Continuar</button>
     </div>
   </section>
 
-  <!-- 3. Viaje -->
+  <!-- 2. Opciones -->
   <style>
-  .big{font-weight:700;font-size:96px;line-height:1;color:var(--acc)}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-top:10px}
+  .opt.best{border:2px solid var(--acc)}
+  .oh{display:flex;align-items:center;gap:10px}
+  .oh .tot{margin-left:auto;font:700 20px "Space Grotesk",sans-serif}
+  .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
+  .steps{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+  .steps li{padding:2px 0}
+  .steps b{color:var(--ink);font-weight:600}
+  </style>
+  <section id="s-plan" hidden>
+    <button class="chip" id="back1" style="margin-bottom:10px">← Cambiar destino</button>
+    <div class="muted">Destino</div>
+    <h2 id="planTitle" style="margin:0 0 6px;font-size:26px;line-height:1.15"></h2>
+    <div class="muted" id="planFrom"></div>
+    <div class="note" id="needOrig" style="margin-top:14px" hidden>
+      <div style="font-weight:600">¿Desde dónde sales?</div>
+      <div style="margin:4px 0 10px">No tenemos acceso a tu ubicación. Elige el punto de partida en el mapa.</div>
+      <button class="btn" id="needMap">Elegir origen en el mapa</button>
+    </div>
+    <div id="opts"></div>
+    <div class="note" id="noOpts" style="margin-top:14px" hidden></div>
+  </section>
+
+  <!-- 3. Ajustes del aviso -->
+  <section id="s-cfg" hidden>
+    <button class="chip" id="back2" style="margin-bottom:10px">← Otras opciones</button>
+    <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center">
+      <div class="pill" id="sumPill"></div>
+      <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div></div>
+    </div>
+    <div class="lbl" style="margin:16px 0 8px"><label for="from" id="fromLbl">Subes en</label></div>
+    <select id="from" class="field"></select>
+    <div class="lbl" style="margin:16px 0 8px">Primer aviso</div>
+    <div class="chips" id="preOpts"></div>
+    <div class="lbl" style="margin:16px 0 8px"><label for="mins">Alarma de respaldo por tiempo (para tramos sin GPS)</label></div>
+    <div style="display:flex;gap:10px;align-items:center"><input id="mins" class="field" type="number" min="0" max="180" inputmode="numeric" value="0" style="width:96px"><span class="muted">minutos (0 = desactivada)</span></div>
+    <div class="note" id="metroNote" style="margin-top:12px" hidden></div>
+    <button class="btn" id="go" style="margin-top:16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>Activar aviso</button>
+    <button class="btn sec" id="fav" style="margin-top:10px">Guardar destino</button>
+  </section>
+
+  <!-- 4. Viaje -->
+  <style>
+  .big{font-weight:700;font-size:72px;line-height:1;color:var(--acc)}
+  .cnt{position:sticky;top:0;z-index:600;background:var(--bg);padding:10px 0;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+  #tmap{isolation:isolate;height:280px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-top:12px;overflow:hidden}
+  .follow{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
   .tl{padding:8px 16px}
   .tl div{display:flex;align-items:center;gap:12px;min-height:38px;font-size:14px;color:var(--mute)}
   .tl i{flex:none;width:12px;height:12px;border-radius:6px;background:var(--line)}
   .tl .now{color:var(--ink);font-weight:600;font-size:15px}
   .tl .now i{background:var(--acc);box-shadow:0 0 0 4px var(--soft)}
-  .tl .tg{color:var(--acc);font-weight:700}
-  .tl .tg i{background:var(--acc)}
+  .tl .tg{color:#C2321F;font-weight:700}
+  .tl .tg i{background:#D93A2B}
   .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mute)}
   .stat b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
-  .note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
   </style>
   <section id="s-trip" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div style="display:flex;gap:10px;align-items:center"><div class="pill" id="tPill"></div><div style="font-weight:600" id="tHead"></div></div>
       <div style="color:var(--acc);font-weight:600;font-size:14px">● Aviso activo</div>
     </div>
-    <div style="text-align:center;padding:18px 0 8px">
-      <div class="muted">Faltan</div>
+    <div class="cnt">
       <div class="big" id="left">–</div>
-      <h2 style="margin:4px 0 0;font-size:22px" id="leftTxt">paradas para bajar</h2>
-      <div class="muted" id="dist"></div>
+      <div><h2 style="margin:0;font-size:22px;line-height:1.15" id="leftTxt">paradas para bajar</h2><div class="muted" id="dist"></div></div>
     </div>
-    <div class="card tl" id="tl"></div>
+    <div id="tmap" aria-label="Mapa del trayecto"></div>
+    <div class="follow"><span class="muted" style="font-size:13px" id="tmapNote"><b style="color:#1E88E5">●</b> Tú &nbsp;<b style="color:#D93A2B">●</b> Tu parada</span><button class="chip" id="center">Centrar en mí</button></div>
+    <div class="card tl" id="tl" style="margin-top:12px"></div>
     <div class="stat" style="margin-top:12px">
       <div>GPS<b id="gpsS">Buscando…</b></div>
       <div>Respaldo<b id="bkS">No</b></div>
       <div>Pantalla<b id="wlS">–</b></div>
     </div>
-    <div class="note" id="noGps" style="margin-top:12px" hidden>No hay acceso al GPS aquí. Pulsa <b>Simular viaje</b> para ver cómo funciona: el autobús avanzará una parada cada pocos segundos.</div>
+    <div class="note" id="noGps" style="margin-top:12px" hidden>Sin GPS: seguimos tu avance con el horario. Si vas adelantado, toca <b>+1 parada</b> al pasar por una. <b>Simular viaje</b> lo muestra más rápido.</div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px">
       <button class="btn sec" id="sim">Simular viaje</button>
       <button class="btn sec" id="plus">+1 parada</button>
@@ -155,7 +222,26 @@ button{cursor:pointer}
   </section>
 </main>
 
-<!-- 4. Alarma -->
+<!-- Mapa -->
+<style>
+#mapBox{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+#leaf{flex:1;background:var(--soft);isolation:isolate}
+.cross{position:absolute;left:50%;top:calc(50% - 90px);width:36px;height:36px;margin:-36px 0 0 -18px;z-index:500;pointer-events:none}
+.sheet{background:var(--card);border-top:1px solid var(--line);padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;max-width:480px;width:100%;margin:0 auto}
+.sheet .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+</style>
+<div id="mapBox" hidden role="dialog" aria-labelledby="mapT">
+  <div id="leaf"></div>
+  <svg class="cross" viewBox="0 0 24 36" aria-hidden="true"><path d="M12 35s10-12.5 10-21a10 10 0 0 0-20 0c0 8.5 10 21 10 21z" fill="var(--acc)" stroke="#fff" stroke-width="2"/><circle cx="12" cy="14" r="4" fill="#fff"/></svg>
+  <div class="sheet">
+    <div style="font-weight:600" id="mapT">Mueve el mapa hasta tu destino</div>
+    <div class="muted" id="mapNear">Cargando mapa…</div>
+    <div class="muted" id="mapNoTiles" style="font-size:13px" hidden>El fondo del mapa no se puede mostrar aquí; verás las líneas y paradas. En tu web publicada aparecerán también las calles.</div>
+    <div class="two"><button class="btn sec" id="mapCancel">Cancelar</button><button class="btn" id="mapOk">Elegir este punto</button></div>
+  </div>
+</div>
+
+<!-- Alarma -->
 <style>
 #alarm{position:fixed;inset:0;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center;z-index:9}
 #alarm h2{font-size:52px;line-height:1;margin:10px 0 0}
@@ -194,19 +280,23 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
+const MODE = {metro:'Metro',tren:'Tren',bus:'Bus'};
+const WALK = 900;           // metros máximos a pie hasta/desde la parada
+const MPM = 80;             // metros por minuto andando
 
-let D = null, S = {}, ROUTES = [];
-let st = {dest:null, stop:null, route:null, dir:null, from:null, pre:1};
+let D = null, S = {}, ROUTES = [], IDX = {};
+let st = {origin:null, dest:null, opt:null, route:null, dir:null, stop:null, pre:1};
 let trip = null;
 
 const R = 6371000, rad = x => x*Math.PI/180;
 const dist = (a,b,c,d) => {const p=rad(c-a),q=rad(d-b),h=Math.sin(p/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const fmtM = m => m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+const walkMin = m => Math.max(1,Math.round(m*1.25/MPM));
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pillHtml = r => `<span class="pill" style="background:${esc(r.c)};color:${esc(r.tc||'#fff')}">${esc(r.n)}</span>`;
 const pill = (el,r) => {el.textContent=r.n;el.style.background=r.c;el.style.color=r.tc||'#fff'};
-const MODE={metro:'Metro',tren:'Tren',bus:'Bus'};
 
-function show(id){for(const s of ['s-dest','s-plan','s-trip'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function show(id){for(const s of ['s-dest','s-quick','s-plan','s-cfg','s-trip'])$(s).hidden=s!==id;$('origPanel').hidden=true;window.scrollTo(0,0)}
 
 // Colores
 function setSkin(k){document.documentElement.dataset.skin=k;store.set('skin',k);drawSkins()}
@@ -217,89 +307,215 @@ function drawSkins(){
 $('skins').addEventListener('click',e=>{const b=e.target.closest('.sk');if(b)setSkin(b.dataset.k)});
 $('skinBtn').addEventListener('click',()=>{$('skinPanel').hidden=!$('skinPanel').hidden});
 
+// Origen
+function origLabel(){return st.origin?st.origin.label:'Mi ubicación'}
+function drawOrig(){$('origTxt').textContent=origLabel()}
+function getLoc(ok,fail){
+  if(!navigator.geolocation)return fail();
+  try{navigator.geolocation.getCurrentPosition(p=>{st.origin={lat:p.coords.latitude,lon:p.coords.longitude,label:'Mi ubicación',gps:true};drawOrig();ok()},()=>fail(),{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}catch(e){fail()}
+}
+$('origBtn').addEventListener('click',()=>{$('origPanel').hidden=!$('origPanel').hidden});
+$('useGps').addEventListener('click',()=>{$('origPanel').hidden=true;st.origin=null;drawOrig();getLoc(()=>{},()=>{$('origTxt').textContent='Mi ubicación (sin acceso al GPS)'})});
+$('origMap').addEventListener('click',()=>{$('origPanel').hidden=true;openMap('origin')});
+
 // Búsqueda
-function routesAt(id){const out=[];for(const r of ROUTES)r.d.forEach((d,i)=>{const k=d.s.indexOf(id);if(k>0)out.push({r,i,k})});return out}
+function lineNames(id){return [...new Set((IDX[id]||[]).map(([ri])=>ROUTES[ri].n))].join(', ')||'—'}
 function search(){
   const v=norm($('q').value.trim());
-  if(v.length<2){$('results').hidden=true;return}
+  if(v.length<2||!D){$('results').hidden=true;return}
   const pl=PLACES.filter(p=>norm(p[0]).includes(v)).map(p=>({type:'place',p}));
-  const sp=D.stops.filter(s=>norm(s[1]).includes(v)||s[4]===v).slice(0,8).map(s=>({type:'stop',s}));
+  const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).slice(0,8).map(s=>({type:'stop',s}));
   const all=[...pl,...sp];
   $('results').hidden=false;
-  if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre.</span></div>';return}
+  if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre o elige en el mapa.</span></div>';return}
   $('results').innerHTML=all.map((x,i)=>x.type==='place'
-    ?`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">●</span><span><span class="t">${esc(x.p[0])}</span><br><span class="s">Lugar · te buscamos la mejor parada</span></span></button>`
-    :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4])}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`).join('');
+    ?`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">●</span><span><span class="t">${esc(x.p[0])}</span><br><span class="s">Lugar</span></span></button>`
+    :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4]||'·')}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`).join('');
   $('results').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=all[+b.dataset.i];
-    if(x.type==='place')planPlace(x.p[0],x.p[1],x.p[2]);else planStop(x.s[0])};
+    if(x.type==='place')setDest(x.p[0],x.p[1],x.p[2]);else setDest(x.s[1],x.s[2],x.s[3],x.s[0])};
 }
-function lineNames(id){return [...new Set(routesAt(id).map(o=>o.r.n))].join(', ')||'—'}
 $('q').addEventListener('input',search);
 $('places').innerHTML=PLACES.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p[0])}</button>`).join('');
-$('places').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=PLACES[+b.dataset.i];planPlace(p[0],p[1],p[2])}});
+$('places').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=PLACES[+b.dataset.i];setDest(p[0],p[1],p[2])}});
+$('mapDest').addEventListener('click',()=>openMap('dest'));
 
-// Plan
-function planPlace(name,lat,lon){
-  st={...st,dest:{name,lat,lon},stop:null,route:null};
-  const all=D.stops.map(s=>({s,m:dist(lat,lon,s[2],s[3])})).filter(o=>routesAt(o.s[0]).length).sort((a,b)=>a.m-b.m);
-  const near=all.slice(0,3);
-  // Añade la estación de metro o tren más cercana (hasta 1,5 km) si no está ya
-  const rail=all.find(o=>o.m<1500&&routesAt(o.s[0]).some(x=>x.r.m!=='bus'));
-  if(rail&&!near.includes(rail))near.push(rail);
-  $('planTitle').textContent=name;$('stopLbl').textContent='Paradas más cercanas a tu destino';
-  $('stopOpts').innerHTML=near.map((o,i)=>`<button class="row" data-id="${esc(o.s[0])}"><span class="pill" style="background:${i?'var(--soft)':'var(--acc)'};color:${i?'var(--ink)':'var(--on)'}">${i?esc(o.s[4]):'★'}</span><span><span class="t">${esc(o.s[1])}</span><br><span class="s">${i?'':'Mejor opción · '}${esc([...new Set(routesAt(o.s[0]).map(x=>x.r.a))].join(', '))} · ${fmtM(o.m)} a pie</span></span></button>`).join('');
-  show('s-plan');pickStop(near[0].s[0]);
+// Planificador: líneas directas entre paradas cercanas al origen y al destino
+function nearStops(lat,lon,max,limit){
+  const out=[];for(const s of D.stops){if(!IDX[s[0]])continue;const m=dist(lat,lon,s[2],s[3]);if(m<=max)out.push({id:s[0],m})}
+  return out.sort((a,b)=>a.m-b.m).slice(0,limit||60);
 }
-function planStop(id){
-  const s=S[id];st={...st,dest:{name:s[1],lat:s[2],lon:s[3]},stop:null,route:null};
-  $('planTitle').textContent=s[1];$('stopLbl').textContent='Parada';
-  $('stopOpts').innerHTML=`<button class="row" data-id="${esc(id)}"><span class="pill" style="background:var(--acc);color:var(--on)">${esc(s[4])}</span><span class="t">${esc(s[1])}</span></button>`;
-  show('s-plan');pickStop(id);
+function rideMin(r,di,i,j){
+  const d=r.d[di];if(d.t)return d.t[j]-d.t[i];
+  let m=0;for(let k=i;k<j;k++){const a=S[d.s[k]],b=S[d.s[k+1]];m+=dist(a[2],a[3],b[2],b[3])}
+  return m/(r.m==='bus'?250:550)+(j-i)*0.4;
 }
-$('stopOpts').addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)pickStop(b.dataset.id)});
-function pickStop(id){
-  st.stop=id;
-  for(const b of $('stopOpts').querySelectorAll('.row'))b.style.background=b.dataset.id===id?'var(--soft)':'';
-  const rs=routesAt(id);
-  $('lineOpts').innerHTML=rs.length?rs.map((o,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:${esc(o.r.c)};color:${esc(o.r.tc)}">${esc(o.r.n)}</span><span><span class="t">Dirección ${esc(o.r.d[o.i].h)}</span><br><span class="s">${esc(o.r.a)} · ${esc(o.r.l)}</span></span></button>`).join(''):'<div class="row muted">Ninguna línea para aquí.</div>';
-  $('lineOpts').onclick=e=>{const b=e.target.closest('.row[data-i]');if(b)pickLine(rs[+b.dataset.i],b)};
-  $('cfg').hidden=true;
-  if(rs.length===1)pickLine(rs[0],$('lineOpts').firstElementChild);
+function options(){
+  const o=st.origin,d=st.dest;
+  const O=nearStops(o.lat,o.lon,WALK),Dn=nearStops(d.lat,d.lon,WALK);
+  const dm=new Map(Dn.map(x=>[x.id,x.m]));if(d.stop)dm.set(d.stop,0);
+  const best=new Map();
+  for(const a of O)for(const [ri,di,pos] of IDX[a.id]){
+    const r=ROUTES[ri],seq=r.d[di].s;
+    for(let j=pos+1;j<seq.length;j++){
+      if(!dm.has(seq[j]))continue;
+      const w1=walkMin(a.m),w2=dm.get(seq[j])?walkMin(dm.get(seq[j])):0,ride=rideMin(r,di,pos,j);
+      const total=w1+ride+w2,key=ri+'|'+di,old=best.get(key);
+      if(!old||total<old.total)best.set(key,{ri,di,i:pos,j,w1,w2,ride,total});
+    }
+  }
+  return [...best.values()].sort((a,b)=>a.total-b.total).slice(0,6);
 }
-function pickLine(o,btn){
-  st.route=o.r;st.dir=o.i;
-  for(const b of $('lineOpts').querySelectorAll('.row'))b.style.background=b===btn?'var(--soft)':'';
-  const seq=o.r.d[o.i].s,ti=seq.indexOf(st.stop);
-  $('from').innerHTML=seq.slice(0,ti).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
-  $('from').value=String(Math.max(0,ti-6));
+function setDest(name,lat,lon,stop){
+  st.dest={name,lat,lon,stop:stop||null};$('q').value='';$('results').hidden=true;
+  $('planTitle').textContent=name;show('s-plan');plan();
+}
+function plan(){
+  $('opts').innerHTML='';$('noOpts').hidden=true;$('needOrig').hidden=true;
+  if(!st.origin){
+    $('planFrom').textContent='Buscando tu ubicación…';
+    getLoc(plan,()=>{$('planFrom').textContent='';$('needOrig').hidden=false});
+    return;
+  }
+  $('planFrom').textContent='Desde: '+st.origin.label;
+  const o=st.origin,d=st.dest,direct=dist(o.lat,o.lon,d.lat,d.lon);
+  if(direct<400){$('noOpts').hidden=false;$('noOpts').textContent='Estás a '+fmtM(direct)+' del destino: mejor ir andando (unos '+walkMin(direct)+' min).';return}
+  const ops=options();st.ops=ops;
+  if(!ops.length){$('noOpts').hidden=false;$('noOpts').textContent='No hay ninguna línea directa con paradas a menos de '+fmtM(WALK)+' a pie del origen y del destino. Prueba a elegir un punto de partida o de llegada más cerca de una parada. Los trayectos con transbordo llegarán en la próxima versión.';return}
+  $('opts').innerHTML='<div class="lbl" style="margin-top:16px">'+(ops.length>1?'Mejor opción y alternativas':'Mejor opción')+'</div>'+ops.map((x,k)=>{
+    const r=ROUTES[x.ri],dd=r.d[x.di],a=S[dd.s[x.i]],b=S[dd.s[x.j]],n=x.j-x.i;
+    return `<button class="opt${k?'':' best'}" data-k="${k}">
+      <div class="oh">${pillHtml(r)}<span style="font-weight:600">${esc(r.a)} · ${esc(dd.h)}</span>${k?'':'<span class="tag">Recomendada</span>'}<span class="tot">${Math.round(x.total)} min</span></div>
+      <ul class="steps"><li>A pie ${x.w1} min hasta <b>${esc(a[1])}</b></li><li>${n} ${n===1?'parada':'paradas'} · ~${Math.round(x.ride)} min en ${esc(MODE[r.m].toLowerCase())}</li><li>Bájate en <b>${esc(b[1])}</b>${x.w2?' y anda '+x.w2+' min':''}</li></ul>
+    </button>`}).join('');
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){st.noGps=!(st.origin&&st.origin.gps);pickOpt(st.ops[+b.dataset.k])}});
+$('needMap').addEventListener('click',()=>openMap('origin'));
+$('back1').addEventListener('click',()=>show('s-dest'));
+$('back2').addEventListener('click',()=>show(st.quick?'s-quick':'s-plan'));
+
+// Ajustes del aviso
+function pickOpt(x,quick){
+  st.quick=!!quick;$('fromLbl').textContent=quick?'Parada de referencia':'Subes en';$('back2').textContent=quick?'← Cambiar línea':'← Otras opciones';
+  st.opt=x;st.route=ROUTES[x.ri];st.dir=x.di;const seq=st.route.d[x.di].s;st.stop=seq[x.j];
+  $('from').innerHTML=seq.slice(0,x.j).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
+  $('from').value=String(x.i);
   $('preOpts').innerHTML=[[0,'Solo al llegar'],[1,'1 parada antes'],[2,'2 paradas antes']].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${v===st.pre}">${t}</button>`).join('');
-  $('cfg').hidden=false;summary();
-  $('cfg').scrollIntoView({behavior:'smooth',block:'start'});
+  $('fav').textContent='Guardar destino';
+  summary();show('s-cfg');
 }
 $('preOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.pre=+b.dataset.v;for(const c of $('preOpts').children)c.setAttribute('aria-pressed',c===b)});
 $('from').addEventListener('change',summary);
 function summary(){
-  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
+  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,tt=cum(st.route,st.dir);
+  const eta=Math.round(tt[ti]-tt[fi]),real=!!st.route.d[st.dir].t;
   pill($('sumPill'),st.route);
   $('sumT').textContent='Bájate en '+S[st.stop][1];
-  const tt=st.route.d[st.dir].t,eta=tt?Math.round(tt[ti]-tt[fi]):null;
-  $('sumS').textContent=(ti-fi)+' paradas desde '+S[seq[fi]][1]+(eta!=null?' · ~'+eta+' min':'');
-  $('mins').value=st.route.m==='metro'&&eta!=null?eta+1:0;
-  $('metroNote').hidden=st.route.m!=='metro';
+  $('sumS').textContent=(ti-fi)+' paradas desde '+S[seq[fi]][1]+' · ~'+eta+' min'+(real?'':' (estimado)');
+  const metro=st.route.m==='metro',auto=metro||st.noGps;
+  $('mins').value=auto?eta+1:0;
+  $('metroNote').hidden=!auto;
+  $('metroNote').textContent=st.noGps?'Sin GPS: calcularemos tu avance con el '+(real?'horario oficial':'tiempo estimado')+' desde la parada de referencia. Activa el aviso justo al pasar por ella. Además, la alarma de respaldo sonará a los '+(eta+1)+' min.':'Metro: parte del trayecto va bajo tierra y el GPS puede fallar. Hemos activado la alarma por tiempo con el horario oficial, más un minuto de margen.';
 }
-$('back1').addEventListener('click',()=>show('s-dest'));
 
-// Guardados
-function drawFavs(){
-  const f=store.get('favs',[]).filter(x=>S[x.stop]);
-  $('favWrap').hidden=!f.length;
-  $('favs').innerHTML=f.map((x,i)=>{const r=ROUTES.find(r=>r.n===x.n);return `<button class="row" data-i="${i}"><span class="pill" style="background:${esc(r?r.c:'#555')};color:${esc(r?r.tc:'#fff')}">${esc(x.n)}</span><span><span class="t">${esc(x.name)}</span><br><span class="s">Bájate en ${esc(S[x.stop][1])}</span></span></button>`}).join('');
-  $('favs').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=f[+b.dataset.i];
-    const r=ROUTES.find(r=>r.n===x.n);planStop(x.stop);$('planTitle').textContent=x.name;
-    const rs=routesAt(x.stop),k=rs.findIndex(o=>o.r===r&&o.i===x.dir);
-    if(k>=0)pickLine(rs[k],$('lineOpts').children[k]);};
+// Tiempos acumulados por parada: horario oficial si existe, si no estimado
+function cum(r,di){const d=r.d[di];if(d.t)return d.t;if(d._c)return d._c;const c=[0];for(let k=1;k<d.s.length;k++)c.push(c[k-1]+rideMin(r,di,k-1,k));return d._c=c}
+
+// Solo avísame
+const QM=[['metro','Metro',r=>r.m==='metro'],['tren','Tren',r=>r.m==='tren'],['emt','Bus EMT',r=>r.m==='bus'&&r.a==='EMT'],['tib','Bus TIB',r=>r.m==='bus'&&r.a==='TIB']];
+const q={mode:null,here:null,ri:null,di:null,list:[]};
+function openQuick(){
+  show('s-quick');q.here=null;q.mode=null;$('qStops').hidden=true;$('qLinesWrap').hidden=true;drawQModes();
+  $('qGps').textContent='Buscando tu ubicación…';
+  const fail=()=>{q.here=null;$('qGps').textContent='Sin GPS (por ejemplo, dentro del metro): te mostramos todas las líneas y te pediremos una parada de referencia para calcular el tiempo.';drawQLines()};
+  if(!navigator.geolocation)return fail();
+  try{navigator.geolocation.getCurrentPosition(p=>{q.here={lat:p.coords.latitude,lon:p.coords.longitude};$('qGps').textContent='Con tu ubicación: solo te mostramos las líneas que pasan cerca de ti.';drawQLines()},fail,{enableHighAccuracy:true,timeout:8000,maximumAge:20000})}catch(e){fail()}
 }
-$('fav').addEventListener('click',()=>{const f=store.get('favs',[]);f.unshift({name:st.dest.name,stop:st.stop,n:st.route.n,dir:st.dir});store.set('favs',f.slice(0,6));drawFavs();$('fav').textContent='Guardado ✓'});
+function drawQModes(){$('qModes').innerHTML=QM.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${q.mode===k}">${n}</button>`).join('')}
+$('qModes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;q.mode=b.dataset.k;drawQModes();$('qStops').hidden=true;drawQLines()});
+function drawQLines(){
+  if(!q.mode||!D)return;const f=QM.find(m=>m[0]===q.mode)[2];q.list=[];
+  ROUTES.forEach((r,ri)=>{if(!f(r))return;r.d.forEach((d,di)=>{
+    let near=0,nm=1e12;
+    if(q.here)d.s.forEach((id,k)=>{if(k===d.s.length-1)return;const m=dist(q.here.lat,q.here.lon,S[id][2],S[id][3]);if(m<nm){nm=m;near=k}});
+    if(!q.here||nm<=500)q.list.push({ri,di,near,nm});
+  })});
+  q.list.sort((a,b)=>q.here?a.nm-b.nm:0);
+  $('qLinesWrap').hidden=false;
+  $('qLines').innerHTML=q.list.length?q.list.map((x,i)=>{const r=ROUTES[x.ri],d=r.d[x.di];
+    return `<button class="row" data-i="${i}">${pillHtml(r)}<span><span class="t">→ ${esc(d.h)}</span><br><span class="s">${q.here?'Cerca: '+esc(S[d.s[x.near]][1])+' ('+fmtM(x.nm)+')':esc(r.l)}</span></span></button>`}).join('')
+    :'<div class="row muted">No hay ninguna línea de este tipo a menos de 500 m de ti.</div>';
+}
+$('qLines').addEventListener('click',e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=q.list[+b.dataset.i];
+  q.ri=x.ri;q.di=x.di;const r=ROUTES[x.ri],d=r.d[x.di];
+  $('qPill').innerHTML=pillHtml(r);$('qHead').textContent=r.a+' · dirección '+d.h;
+  $('qFromLbl').textContent=q.here?'Estás cerca de esta parada (puedes cambiarla)':'¿En qué parada estás ahora o cuál acabas de pasar?';
+  $('qFrom').innerHTML=d.s.slice(0,-1).map((id,k)=>`<option value="${k}">${esc(S[id][1])}</option>`).join('');
+  $('qFrom').value=String(q.here?x.near:0);fillTo();$('qStops').hidden=false;$('qStops').scrollIntoView({behavior:'smooth',block:'start'});
+});
+function fillTo(){
+  const d=ROUTES[q.ri].d[q.di],fi=+$('qFrom').value;
+  $('qTo').innerHTML='<option value="">Elige tu parada</option>'+d.s.map((id,k)=>k>fi?`<option value="${k}">${esc(S[id][1])}</option>`:'').join('');
+  qEta();
+}
+function qEta(){
+  const v=$('qTo').value;$('qNext').disabled=!v;if(!v){$('qEta').textContent='';return}
+  const r=ROUTES[q.ri],fi=+$('qFrom').value,ti=+v,c=cum(r,q.di);
+  $('qEta').textContent=(ti-fi)+' paradas · ~'+Math.round(c[ti]-c[fi])+' min'+(r.d[q.di].t?' según el horario':' (estimado)');
+}
+$('qFrom').addEventListener('change',fillTo);$('qTo').addEventListener('change',qEta);
+$('qNext').addEventListener('click',()=>{
+  const r=ROUTES[q.ri],d=r.d[q.di],i=+$('qFrom').value,j=+$('qTo').value,t=S[d.s[j]];
+  st.dest={name:t[1],lat:t[2],lon:t[3],stop:t[0]};st.noGps=!q.here;pickOpt({ri:q.ri,di:q.di,i,j},true);
+});
+$('quickBtn').addEventListener('click',openQuick);
+$('back3').addEventListener('click',()=>show('s-dest'));
+
+// Guardados: destinos
+function drawFavs(){
+  const f=store.get('favs2',[]);
+  $('favWrap').hidden=!f.length;
+  $('favs').innerHTML=f.map((x,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">★</span><span class="t">${esc(x.name)}</span></button>`).join('');
+  $('favs').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=f[+b.dataset.i];setDest(x.name,x.lat,x.lon,x.stop)};
+}
+$('fav').addEventListener('click',()=>{const f=store.get('favs2',[]).filter(x=>x.name!==st.dest.name);f.unshift(st.dest);store.set('favs2',f.slice(0,6));drawFavs();$('fav').textContent='Guardado ✓'});
+
+// Mapa (Leaflet; las calles de OpenStreetMap se ven donde el navegador las permite)
+let L_=null,map=null,mapMode='dest';
+function loadLeaflet(cb){
+  if(window.L)return cb();
+  const css=document.createElement('link');css.rel='stylesheet';css.href='leaflet/leaflet.css';document.head.appendChild(css);
+  const js=document.createElement('script');js.src='leaflet/leaflet.js';
+  js.onload=cb;js.onerror=()=>{$('mapNear').textContent='No se pudo cargar el mapa.'};document.head.appendChild(js);
+}
+function nearestStop(lat,lon){let best=null,bm=1e12;for(const s of D.stops){if(!IDX[s[0]])continue;const m=dist(lat,lon,s[2],s[3]);if(m<bm){bm=m;best=s}}return [best,bm]}
+function onMove(){const c=map.getCenter(),[s,m]=nearestStop(c.lat,c.lng);$('mapNear').textContent=s?'Parada más cercana: '+s[1]+' ('+fmtM(m)+')':''}
+function openMap(mode){
+  mapMode=mode;$('mapT').textContent=mode==='dest'?'Mueve el mapa hasta tu destino':'Mueve el mapa hasta tu punto de partida';
+  $('mapBox').hidden=false;
+  loadLeaflet(()=>{
+    if(!map){
+      const L=window.L;
+      map=L.map('leaf',{preferCanvas:true,zoomControl:true}).setView([39.5759,2.6542],13);
+      const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      let bad=0;tiles.on('tileerror',()=>{if(++bad===3)$('mapNoTiles').hidden=false});
+      const rend=L.canvas();
+      for(const r of ROUTES){const d=r.d[0];L.polyline(d.s.map(id=>[S[id][2],S[id][3]]),{color:r.c,weight:r.m==='bus'?(r.a==='TIB'?1.5:2):4,opacity:r.a==='TIB'?.35:.75,renderer:rend,interactive:false}).addTo(map)}
+      for(const s of D.stops){if(IDX[s[0]])L.circleMarker([s[2],s[3]],{radius:3,color:'#fff',weight:1,fillColor:'#16202E',fillOpacity:.85,renderer:rend,interactive:false}).addTo(map)}
+      map.on('moveend',onMove);map.on('click',e=>map.panTo(e.latlng));
+    }
+    const p=mode==='dest'?st.dest:st.origin;
+    if(p)map.setView([p.lat,p.lon],15);
+    setTimeout(()=>{map.invalidateSize();onMove()},50);
+  });
+}
+$('mapCancel').addEventListener('click',()=>{$('mapBox').hidden=true});
+$('mapOk').addEventListener('click',()=>{
+  if(!map)return;const c=map.getCenter(),[s,m]=nearestStop(c.lat,c.lng);
+  const label='Punto en el mapa'+(s&&m<600?' · cerca de '+s[1]:'');
+  $('mapBox').hidden=true;
+  if(mapMode==='dest')setDest(label,c.lat,c.lng);
+  else{st.origin={lat:c.lat,lon:c.lng,label,gps:false};drawOrig();if(!$('s-plan').hidden&&st.dest)plan()}
+});
 
 // Sonido
 let ac=null,beepT=null,vibT=null;
@@ -319,37 +535,70 @@ function stopAlarm(){clearInterval(beepT);clearInterval(vibT);try{navigator.vibr
 $('ok').addEventListener('click',()=>{stopAlarm();if(trip&&trip.done)endTrip()});
 $('test').addEventListener('click',()=>{unlock();startAlarm(S[st.stop][1],'Prueba de alarma')});
 
+// Mapa del trayecto
+let tmap=null,me=null,meAcc=null,follow=true;
+function initTripMap(){
+  loadLeaflet(()=>{
+    if(!trip)return;const L=window.L;
+    if(tmap){tmap.remove();tmap=null;me=null}
+    tmap=L.map('tmap',{preferCanvas:true,zoomControl:false,attributionControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(tmap);
+    const rend=L.canvas(),pts=trip.seq.map(id=>[S[id][2],S[id][3]]),r=st.route;
+    L.polyline(pts,{color:r.c,weight:5,opacity:.85,renderer:rend}).addTo(tmap);
+    pts.forEach((p,i)=>{if(i!==trip.ti)L.circleMarker(p,{radius:4,color:'#fff',weight:2,fillColor:'#16202E',fillOpacity:1,renderer:rend}).addTo(tmap)});
+    L.circleMarker(pts[trip.ti],{radius:10,color:'#fff',weight:3,fillColor:'#D93A2B',fillOpacity:1}).addTo(tmap).bindTooltip('Bájate aquí',{permanent:true,direction:'top',offset:[0,-10]});
+    const from=Math.min(trip.cur,trip.ti);tmap.fitBounds(pts.slice(from,trip.ti+1),{padding:[30,30]});
+    tmap.on('dragstart',()=>{follow=false});
+    const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0,true);
+  });
+}
+function moveMe(lat,lon,acc,quiet){
+  if(!tmap||!window.L)return;const L=window.L;
+  if(!me){me=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#1E88E5',fillOpacity:1}).addTo(tmap);meAcc=L.circle([lat,lon],{radius:acc||0,color:'#1E88E5',weight:1,fillOpacity:.12,interactive:false}).addTo(tmap)}
+  me.setLatLng([lat,lon]);meAcc.setLatLng([lat,lon]).setRadius(acc||0);me.bringToFront();
+  if(follow&&!quiet)tmap.panTo([lat,lon]);
+}
+$('center').addEventListener('click',()=>{follow=true;if(me)tmap.setView(me.getLatLng(),16)});
+
 // Viaje
 let wake=null;
 async function lock(){try{wake=await navigator.wakeLock.request('screen');$('wlS').textContent='Siempre on'}catch(e){$('wlS').textContent='Manual'}}
 function startTrip(){
   unlock();
   const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,mins=Math.max(0,+$('mins').value||0);
-  trip={tt:st.route.d[st.dir].t||null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false};
+  trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false};
   pill($('tPill'),st.route);$('tHead').textContent='Hacia '+st.route.d[st.dir].h;
   $('bkS').textContent=mins?mins+' min':'No';
   if(mins)trip.bk=setTimeout(()=>fire('Alarma por tiempo'),mins*60000);
   $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
-  show('s-trip');draw();lock();
+  show('s-trip');draw();lock();initTripMap();
+  trip.tm=setInterval(tick,4000);
   if(navigator.geolocation){
     try{trip.watch=navigator.geolocation.watchPosition(onPos,()=>noGps(),{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){noGps()}
   }else noGps();
 }
-function noGps(){if(!trip||trip.gps)return;$('gpsS').textContent='Sin acceso';$('noGps').hidden=false}
+function noGps(){if(!trip||trip.gps)return;$('gpsS').textContent='Por horario';$('noGps').hidden=false}
+function tick(){
+  if(!trip||trip.gps||trip.sim||trip.done)return;
+  const el=(Date.now()-trip.t0)/60000,base=trip.tt[trip.ref];let k=trip.cur;
+  while(k<trip.ti&&trip.tt[k+1]-base<=el)k++;
+  if(k!==trip.cur){trip.cur=k;draw();const c=S[trip.seq[k]];moveMe(c[2],c[3],0)}
+  if(el>=trip.tt[trip.ti]-base-0.5)fire('Llegando (según el horario)');
+}
 function onPos(p){
   if(!trip||trip.sim)return;trip.gps=true;$('noGps').hidden=true;
   const {latitude:a,longitude:b,accuracy:acc}=p.coords;$('gpsS').textContent='± '+Math.round(acc)+' m';
   let best=trip.cur,bm=1e12;
-  for(let i=trip.cur;i<=trip.ti;i++){const s=S[trip.seq[i]],m=dist(a,b,s[2],s[3]);if(m<bm){bm=m;best=i}}
+  for(let i=0;i<=trip.ti;i++){const s=S[trip.seq[i]],m=dist(a,b,s[2],s[3]);if(m<bm){bm=m;best=i}}
   trip.cur=best;const t=S[trip.seq[trip.ti]],m=dist(a,b,t[2],t[3]);
-  draw();$('dist').textContent=fmtM(m)+' hasta la parada';
+  draw();$('dist').textContent=fmtM(m)+' hasta la parada';moveMe(a,b,acc);
   if(m<250||(trip.cur>=trip.ti&&m<500))fire('Llegando');
 }
-function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);draw();if(trip.cur>=trip.ti)fire('Llegando')}
+function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);trip.t0=Date.now()-(trip.tt[trip.cur]-trip.tt[trip.ref])*60000;draw();const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0);if(trip.cur>=trip.ti)fire('Llegando')}
 function draw(){
   const left=trip.ti-trip.cur;
-  $('left').textContent=left;
-  if(!trip.gps){const c=S[trip.seq[trip.cur]],g=S[trip.seq[trip.ti]],tt=trip.tt;$('dist').textContent=fmtM(dist(c[2],c[3],g[2],g[3]))+' hasta la parada'+(tt?' · ~'+Math.round(tt[trip.ti]-tt[trip.cur])+' min':'')}$('leftTxt').textContent=left===1?'parada para bajar':'paradas para bajar';
+  $('left').textContent=left;$('leftTxt').textContent=left===1?'parada para bajar':'paradas para bajar';
+  if(!trip.gps){const c=S[trip.seq[trip.cur]],g=S[trip.seq[trip.ti]],tt=trip.tt;$('dist').textContent=fmtM(dist(c[2],c[3],g[2],g[3]))+' hasta la parada · ~'+Math.max(0,Math.round(tt[trip.ti]-tt[trip.cur]))+' min'}
   const a=Math.max(0,trip.cur-1),rows=[];
   for(let i=a;i<=trip.ti;i++){
     if(i>trip.cur+1&&i<trip.ti-trip.pre&&trip.ti-trip.cur>5){if(i===trip.cur+2)rows.push(`<div><i style="background:none"></i>… ${trip.ti-trip.pre-i} paradas más</div>`);continue}
@@ -361,15 +610,20 @@ function draw(){
   if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
 }
 function fire(sub){if(!trip||trip.done)return;trip.done=true;clearInterval(trip.sim);startAlarm(S[trip.seq[trip.ti]][1],sub)}
-function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};trip=null;show('s-dest')}
+function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}trip=null;show('s-dest')}
 $('go').addEventListener('click',startTrip);
 $('plus').addEventListener('click',advance);
 $('sim').addEventListener('click',()=>{if(!trip||trip.sim)return;unlock();$('gpsS').textContent='Simulado';$('noGps').hidden=true;$('sim').disabled=true;trip.sim=setInterval(advance,2500)});
 $('stop').addEventListener('click',()=>{stopAlarm();endTrip()});
 
 // Inicio
-setSkin(store.get('skin','nube'));
-fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;drawFavs();$('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—'}).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});
+setSkin(store.get('skin','nube'));drawOrig();
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;
+  ROUTES.forEach((r,ri)=>r.d.forEach((dd,di)=>dd.s.forEach((id,pos)=>{(IDX[id]=IDX[id]||[]).push([ri,di,pos])})));
+  drawFavs();
+  $('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—';
+}).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});
 }
 </script>
 </body>

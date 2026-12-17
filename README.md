@@ -6,6 +6,7 @@ App web que avisa con una alarma cuando llegas a tu parada de autobús, metro o 
 
 - `index.html`: la app.
 - `data.json`: paradas y líneas de EMT Palma y TIB (metro, tren y autobús interurbano).
+- `leaflet/`: librería del mapa (Leaflet 1.9.4, licencia BSD). El fondo de calles es de OpenStreetMap.
 - `scripts/prep.py`: convierte los datos oficiales (GTFS) en `data.json`.
 - `.github/workflows/actualizar-datos.yml`: actualiza `data.json` cada semana de forma automática.
 

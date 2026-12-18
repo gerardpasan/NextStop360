@@ -30,7 +30,7 @@ jobs:
           unzip -q -o tmp/tib.zip -d tmp/tib
 
       - name: Generar data.json
-        run: python3 scripts/prep.py --emt tmp/emt --tib tmp/tib --out data.json
+        run: python3 prep.py --emt tmp/emt --tib tmp/tib --out data.json
 
       - name: Guardar si hay cambios
         run: |

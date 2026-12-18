@@ -1,6 +1,6 @@
 """Convierte los GTFS de EMT Palma y TIB Mallorca en data.json para NextStop360.
 
-Uso: python3 scripts/prep.py --emt CARPETA_EMT --tib CARPETA_TIB --out data.json
+Uso: python3 prep.py --emt CARPETA_EMT --tib CARPETA_TIB --out data.json
 Cada carpeta es un GTFS descomprimido (stops.txt, routes.txt, trips.txt, stop_times.txt).
 """
 import argparse, csv, datetime, json, os, re

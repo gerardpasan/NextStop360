@@ -6,11 +6,16 @@ App web que avisa con una alarma cuando llegas a tu parada de autobús, metro o 
 
 - `index.html`: la app.
 - `data.json`: paradas y líneas de EMT Palma y TIB (metro, tren y autobús interurbano).
-- `leaflet/`: librería del mapa (Leaflet 1.9.4, licencia BSD). El fondo de calles es de OpenStreetMap.
-- `scripts/prep.py`: convierte los datos oficiales (GTFS) en `data.json`.
+- `leaflet.js` y `leaflet.css`: librería del mapa (Leaflet 1.9.4, licencia BSD, ver `LICENSE-leaflet.txt`). El fondo de calles es de OpenStreetMap.
+- `prep.py`: convierte los datos oficiales (GTFS) en `data.json`.
 - `.github/workflows/actualizar-datos.yml`: actualiza `data.json` cada semana de forma automática.
 
 ## Publicarla en GitHub Pages
+
+**Importante:** todos los archivos de la app van en la raíz del repositorio, junto a `index.html`. La única carpeta obligatoria es `.github/workflows/`, donde va `actualizar-datos.yml`. Sin ella, la actualización automática de los datos no funciona. La carpeta `supabase/` es solo una copia de referencia y puede ir en cualquier sitio.
+
+Para crear el archivo de la actualización automática desde la web de GitHub: **Add file → Create new file**, escribe como nombre `.github/workflows/actualizar-datos.yml` (al escribir las barras, GitHub crea las carpetas), pega el contenido del archivo y pulsa **Commit changes**.
+
 
 1. Crea un repositorio nuevo en GitHub (por ejemplo, `nextstop360`) y sube todos estos archivos, incluida la carpeta oculta `.github`.
 2. Ve a **Settings > Pages**. En **Source** elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`. Pulsa **Save**.

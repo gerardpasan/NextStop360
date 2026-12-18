@@ -68,7 +68,7 @@ button{cursor:pointer}
   <section class="card" id="sharePanel" hidden aria-label="Instalar y compartir">
     <div style="padding:14px 14px 4px" class="lbl">Instalar y compartir</div>
     <button class="row" id="installBtn"><span class="pill" style="background:var(--acc);color:var(--on)">↓</span><span><span class="t">Instalar NextStop360</span><br><span class="s" id="installS">Añádela a la pantalla de inicio de tu móvil</span></span></button>
-    <div class="note" id="installHelp" style="margin:0 14px 12px" hidden></div>
+    <button class="row" id="tourBtn"><span class="pill" style="background:var(--soft);color:var(--acc)">?</span><span><span class="t">Cómo se usa</span><br><span class="s">Vuelve a ver la guía de bienvenida</span></span></button>
     <button class="row" id="shareApp"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span><span class="t">Compartir la app</span><br><span class="s">Envía el enlace por WhatsApp u otra app</span></span></button>
     <a class="row" id="shareWa" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="pill" style="background:#25D366;color:#fff">W</span><span><span class="t">Enviar por WhatsApp</span><br><span class="s" id="appUrlS"></span></span></a>
   </section>
@@ -96,6 +96,17 @@ button{cursor:pointer}
   <section id="s-dest">
     <h1 style="margin:8px 0 4px;font-size:34px;line-height:1.08">¿A dónde vas?</h1>
     <p class="muted" style="margin:0 0 16px">Elige tu destino. Te recomendamos cómo ir y te avisamos cuando tengas que bajar.</p>
+    <div class="card" id="installCard" hidden style="padding:14px;margin-bottom:14px;background:var(--soft);border-color:transparent">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M42 14.68A20 20 0 1 1 28.53 12.3" fill="none" stroke="var(--on)" stroke-width="4.5" stroke-linecap="round"/><path d="M27.2 6.6L35.6 11.9L27.9 17.9Z" fill="var(--on)"/><path d="M32 45s-8.5-8.6-8.5-14.3a8.5 8.5 0 0 1 17 0C40.5 36.4 32 45 32 45z" fill="var(--on)"/><circle cx="32" cy="30.7" r="3.3" fill="var(--acc)"/></svg>
+        <div style="flex:1"><div style="font-weight:600">Instala NextStop360 en tu móvil</div><div class="muted">Tenla en tu pantalla de inicio como una app más y recibe los avisos de tu familia.</div></div>
+        <button class="chip" id="installClose" aria-label="Ocultar" style="min-width:44px;padding:0">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
+        <button class="btn" id="installOpen" style="min-height:48px">Cómo instalarla</button>
+        <button class="btn sec" id="shareOpen" style="min-height:48px">Compartirla</button>
+      </div>
+    </div>
     <button class="card" id="activeBanner" hidden style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:14px;color:var(--ink);border:2px solid var(--acc)">
       <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px">▶</span>
       <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
@@ -123,6 +134,12 @@ button{cursor:pointer}
       <div style="flex:1"><div class="lbl">Desde</div><div id="origTxt" style="font-weight:500">Mi ubicación</div></div>
       <button class="chip" id="origBtn">Cambiar</button>
     </div>
+  <!-- Cambiar origen -->
+  <section class="card" id="origPanel" hidden style="margin-top:8px" aria-label="Punto de partida">
+    <div style="padding:14px 14px 4px" class="lbl">¿Desde dónde sales?</div>
+    <button class="row" id="useGps"><span class="pill" style="background:var(--soft);color:var(--acc)">◎</span><span class="t">Mi ubicación actual</span></button>
+    <button class="row" id="origMap"><span class="pill" style="background:var(--soft);color:var(--acc)">⌖</span><span class="t">Elegir en el mapa</span></button>
+  </section>
     <div id="histWrap" style="margin-top:18px" hidden>
       <div class="lbl" style="margin-bottom:8px">Tus viajes recientes</div>
       <div class="card" id="hist"></div>
@@ -139,12 +156,6 @@ button{cursor:pointer}
     <p class="muted" style="font-size:13px;margin-top:18px">Autobús EMT Palma, metro, tren y autobús TIB de Mallorca. Datos: EMT Palma y TIB / Consorci de Transports de Mallorca (CC BY 4.0), actualizados el <span id="upd">…</span>.</p>
   </section>
 
-  <!-- Cambiar origen -->
-  <section class="card" id="origPanel" hidden aria-label="Punto de partida">
-    <div style="padding:14px 14px 4px" class="lbl">¿Desde dónde sales?</div>
-    <button class="row" id="useGps"><span class="pill" style="background:var(--soft);color:var(--acc)">◎</span><span class="t">Mi ubicación actual</span></button>
-    <button class="row" id="origMap"><span class="pill" style="background:var(--soft);color:var(--acc)">⌖</span><span class="t">Elegir en el mapa</span></button>
-  </section>
 
   <!-- Solo avísame -->
   <section id="s-quick" hidden>
@@ -355,6 +366,68 @@ button{cursor:pointer}
   </div>
 </div>
 
+<!-- Guía de instalación -->
+<style>
+.ov{position:fixed;inset:0;z-index:850;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet2{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--soft);border-radius:12px;padding:4px;margin:12px 0}
+.tabs button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.steps2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps2 li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.steps2 .n{flex:none;width:30px;height:30px;border-radius:15px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-weight:700}
+.steps2 svg{vertical-align:-4px}
+</style>
+<div class="ov" id="guide" hidden role="dialog" aria-labelledby="guideT">
+  <div class="sheet2">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="guideT" style="margin:0;font-size:24px">Instalar NextStop360</h2><button class="chip" id="guideClose" aria-label="Cerrar" style="min-width:44px;padding:0">✕</button></div>
+    <p class="muted" style="margin:6px 0 0">Gratis y en menos de un minuto. No hace falta ninguna tienda de apps.</p>
+    <div class="note" id="guideDone" style="margin-top:12px" hidden>Ya estás usando NextStop360 instalada. ¡Todo listo!</div>
+    <button class="btn" id="guideNow" style="margin-top:14px" hidden>Instalar ahora</button>
+    <div class="tabs" role="tablist"><button role="tab" id="tabAnd" aria-selected="true">Android</button><button role="tab" id="tabIos" aria-selected="false">iPhone</button></div>
+    <ol class="steps2" id="stepsAnd">
+      <li><span class="n">1</span><span>Abre la app en <b>Chrome</b>.</span></li>
+      <li><span class="n">2</span><span>Toca el menú <b>⋮</b> (arriba a la derecha).</span></li>
+      <li><span class="n">3</span><span>Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b> y confirma.</span></li>
+      <li><span class="n">4</span><span>Abre <b>NextStop360</b> desde su icono y permite la <b>ubicación</b> y las <b>notificaciones</b> cuando te lo pida.</span></li>
+    </ol>
+    <ol class="steps2" id="stepsIos" hidden>
+      <li><span class="n">1</span><span>Abre la app en <b>Safari</b> (con otro navegador no se puede instalar).</span></li>
+      <li><span class="n">2</span><span>Toca <b>Compartir</b> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="icono de compartir" role="img"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/></svg> en la barra de abajo.</span></li>
+      <li><span class="n">3</span><span>Desliza y elige <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.</span></li>
+      <li><span class="n">4</span><span>Abre <b>NextStop360</b> desde su icono y permite la <b>ubicación</b> y las <b>notificaciones</b>. En iPhone los avisos solo llegan con la app instalada.</span></li>
+    </ol>
+    <button class="btn sec" id="guideShare" style="margin-top:14px">Compartir la app con otros</button>
+  </div>
+</div>
+
+<!-- Recorrido de bienvenida -->
+<style>
+.tour{position:fixed;inset:0;z-index:860;background:var(--bg);display:flex;flex-direction:column}
+.tour .in{flex:1;max-width:480px;width:100%;margin:0 auto;padding:28px 24px 20px;display:flex;flex-direction:column}
+.tour .art{flex:none;height:210px;border-radius:24px;background:var(--soft);display:grid;place-items:center;margin-bottom:24px}
+.tour h2{font-size:30px;line-height:1.1;margin:0 0 10px}
+.tour p{font-size:17px;color:var(--mute);margin:0}
+.tour ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.tour li{display:flex;gap:10px;font-size:16px}
+.tour li b{color:var(--acc)}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.on{width:22px;background:var(--acc)}
+</style>
+<div class="tour" id="tour" hidden role="dialog" aria-labelledby="tourT">
+  <div class="in">
+    <div style="display:flex;justify-content:flex-end"><button class="chip" id="tourSkip">Saltar</button></div>
+    <div class="art" id="tourArt" aria-hidden="true"></div>
+    <h2 id="tourT"></h2>
+    <p id="tourP"></p>
+    <ul id="tourL"></ul>
+    <div style="flex:1"></div>
+    <div class="dots" id="tourDots"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn sec" id="tourBack">Atrás</button><button class="btn" id="tourNext">Siguiente</button></div>
+  </div>
+</div>
+
 <!-- Alarma -->
 <style>
 #alarm{position:fixed;inset:0;z-index:900;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px 24px;text-align:center}
@@ -394,7 +467,7 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v0.9.0';
+const VERSION = 'v1.0.1';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -438,7 +511,7 @@ function getLoc(ok,fail){
   if(!navigator.geolocation)return fail();
   try{navigator.geolocation.getCurrentPosition(p=>{st.origin={lat:p.coords.latitude,lon:p.coords.longitude,label:'Mi ubicación',gps:true};drawOrig();ok()},()=>fail(),{enableHighAccuracy:true,timeout:10000,maximumAge:30000})}catch(e){fail()}
 }
-$('origBtn').addEventListener('click',()=>{$('origPanel').hidden=!$('origPanel').hidden});
+$('origBtn').addEventListener('click',()=>{$('origPanel').hidden=!$('origPanel').hidden;if(!$('origPanel').hidden)$('origPanel').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('useGps').addEventListener('click',()=>{$('origPanel').hidden=true;st.origin=null;drawOrig();getLoc(()=>{},()=>{$('origTxt').textContent='Mi ubicación (sin acceso al GPS)'})});
 $('origMap').addEventListener('click',()=>{$('origPanel').hidden=true;openMap('origin')});
 
@@ -655,19 +728,61 @@ let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 addEventListener('appinstalled',()=>{installEvt=null;$('installS').textContent='Instalada. Ábrela desde tu pantalla de inicio.'});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const appShareText=()=>'Prueba NextStop360: te dice cómo llegar en metro, tren o bus por Mallorca y te avisa cuando llegas a tu parada.'+(APP_URL?'\n'+APP_URL:'');
-$('shareBtn').addEventListener('click',()=>{$('sharePanel').hidden=!$('sharePanel').hidden;$('skinPanel').hidden=true;$('installHelp').hidden=true;
+const appShareText=()=>'Te recomiendo NextStop360, una app gratis para moverte en bus, metro y tren por Mallorca: te dice cómo llegar, te avisa con una alarma cuando llega tu parada (también si te quedas dormido) y puedes compartir tu viaje en directo con la familia para que sepan cuándo llegas.'+(APP_URL?'\n\nInstálala aquí: '+APP_URL:'');
+$('shareBtn').addEventListener('click',()=>{$('sharePanel').hidden=!$('sharePanel').hidden;$('skinPanel').hidden=true;
   $('appUrlS').textContent=APP_URL||'El enlace estará disponible cuando la app esté publicada en GitHub Pages';$('shareWa').href=waUrl('',appShareText());
   if(standalone())$('installS').textContent='Ya estás usando la app instalada';});
-$('installBtn').addEventListener('click',async()=>{
-  const h=$('installHelp');
-  if(standalone()){h.hidden=false;h.textContent='La app ya está instalada en este dispositivo.';return}
-  if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){};installEvt=null;return}
-  h.hidden=false;
-  h.innerHTML=/iphone|ipad|ipod/i.test(navigator.userAgent)
-    ?'En iPhone: abre la app en <b>Safari</b>, toca el botón <b>Compartir</b> (el cuadrado con la flecha) y elige <b>Añadir a pantalla de inicio</b>.'
-    :'Abre el menú del navegador (⋮) y elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.'+(APP_URL?'':' La instalación funciona cuando la app está publicada en GitHub Pages.');
-});
+// Guía de instalación
+const isIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function guideTab(ios){$('tabIos').setAttribute('aria-selected',ios);$('tabAnd').setAttribute('aria-selected',!ios);$('stepsIos').hidden=!ios;$('stepsAnd').hidden=ios}
+function openGuide(){
+  $('sharePanel').hidden=true;$('guide').hidden=false;
+  $('guideDone').hidden=!standalone();$('guideNow').hidden=!installEvt||standalone();guideTab(isIos());
+}
+$('tabAnd').addEventListener('click',()=>guideTab(false));$('tabIos').addEventListener('click',()=>guideTab(true));
+$('guideNow').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){};installEvt=null;$('guideNow').hidden=true});
+$('guideClose').addEventListener('click',()=>{$('guide').hidden=true});
+$('guide').addEventListener('click',e=>{if(e.target===$('guide'))$('guide').hidden=true});
+$('guideShare').addEventListener('click',()=>shareText(appShareText(),'NextStop360'));
+$('installBtn').addEventListener('click',openGuide);
+$('installOpen').addEventListener('click',openGuide);
+$('shareOpen').addEventListener('click',()=>shareText(appShareText(),'NextStop360'));
+$('installClose').addEventListener('click',()=>{store.set('installHide',Date.now());$('installCard').hidden=true});
+function drawInstallCard(){const h=store.get('installHide',0);$('installCard').hidden=standalone()||(h&&Date.now()-h<7*864e5)}
+
+// Recorrido de bienvenida (la primera vez)
+const ICON=(p)=>`<svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TOUR=[
+  {art:'<svg width="130" height="130" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M42 14.68A20 20 0 1 1 28.53 12.3" fill="none" stroke="var(--on)" stroke-width="4.5" stroke-linecap="round"/><path d="M27.2 6.6L35.6 11.9L27.9 17.9Z" fill="var(--on)"/><path d="M32 45s-8.5-8.6-8.5-14.3a8.5 8.5 0 0 1 17 0C40.5 36.4 32 45 32 45z" fill="var(--on)"/><circle cx="32" cy="30.7" r="3.3" fill="var(--acc)"/></svg>',
+   t:'Bienvenido a NextStop360',p:'Tu copiloto en el bus, el metro y el tren de Mallorca.',
+   l:['<b>✓</b> Te dice cómo llegar a donde vas','<b>✓</b> Te avisa con alarma cuando llega tu parada','<b>✓</b> Tu familia puede seguir tu viaje en directo']},
+  {art:ICON('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/><path d="M2 6c1-2 2-3 3-3.5M22 6c-1-2-2-3-3-3.5"/>'),
+   t:'¿Ya vas en el bus?',p:'Toca «Ya voy en el bus, metro o tren» y elige tu línea y tu parada.',
+   l:['<b>1</b> Te avisamos una parada antes','<b>2</b> Y suena una alarma al llegar, aunque te hayas dormido','<b>3</b> En el metro, sin GPS, seguimos tu viaje con el horario']},
+  {art:ICON('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'),
+   t:'¿No sabes dónde bajarte?',p:'Escribe a dónde vas o márcalo en el mapa.',
+   l:['<b>✓</b> Te recomendamos la mejor opción: bus, metro o tren','<b>✓</b> Con transbordos si así llegas antes','<b>✓</b> Y te decimos en qué parada bajar']},
+  {art:ICON('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6"/>'),
+   t:'Que sepan que llegas bien',p:'Al activar el aviso, elige a quién avisar. Les llega por WhatsApp un enlace para seguirte.',
+   l:['<b>✓</b> Ven tu posición en directo y cuánto te falta','<b>✓</b> Reciben una notificación cuando llegas','<b>✓</b> Podéis escribiros, como en Cabify']},
+  {art:ICON('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+   t:'Dos permisos y listo',p:'Para que todo funcione, cuando te lo pida acepta:',
+   l:['<b>1</b> La ubicación, para saber dónde estás','<b>2</b> Las notificaciones, para los avisos y mensajes','<b>3</b> Durante el viaje, deja la pantalla encendida y el volumen alto'],last:true}
+];
+let tourI=0;
+function drawTour(){
+  const t=TOUR[tourI];$('tourArt').innerHTML=t.art;$('tourT').textContent=t.t;$('tourP').textContent=t.p;
+  $('tourL').innerHTML=t.l.map(x=>`<li>${x}</li>`).join('');
+  $('tourDots').innerHTML=TOUR.map((_,i)=>`<i class="${i===tourI?'on':''}"></i>`).join('');
+  $('tourBack').style.visibility=tourI?'visible':'hidden';$('tourNext').textContent=t.last?'Empezar':'Siguiente';
+}
+function openTour(){tourI=0;$('sharePanel').hidden=true;$('tour').hidden=false;drawTour()}
+function closeTour(){$('tour').hidden=true;store.set('tour',1);if(!standalone()&&!store.get('installHide',0))openGuide()}
+$('tourNext').addEventListener('click',()=>{if(TOUR[tourI].last)closeTour();else{tourI++;drawTour()}});
+$('tourBack').addEventListener('click',()=>{if(tourI){tourI--;drawTour()}});
+$('tourSkip').addEventListener('click',closeTour);
+$('tourBtn').addEventListener('click',openTour);
+addEventListener('keydown',e=>{if($('tour').hidden)return;if(e.key==='ArrowRight')$('tourNext').click();if(e.key==='ArrowLeft')$('tourBack').click()});
 $('shareApp').addEventListener('click',()=>shareText(appShareText(),'NextStop360'));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&APP_URL){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
@@ -836,9 +951,12 @@ $('fav').addEventListener('click',()=>{const f=store.get('favs2',[]).filter(x=>x
 let L_=null,map=null,mapMode='dest';
 function loadLeaflet(cb){
   if(window.L)return cb();
-  const css=document.createElement('link');css.rel='stylesheet';css.href='leaflet/leaflet.css';document.head.appendChild(css);
-  const js=document.createElement('script');js.src='leaflet/leaflet.js';
-  js.onload=cb;js.onerror=()=>{$('mapNear').textContent='No se pudo cargar el mapa.'};document.head.appendChild(js);
+  // Busca la librería en la raíz y, si no está, en la carpeta leaflet/
+  const add=(dir,fail)=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href=dir+'leaflet.css';document.head.appendChild(css);
+    const js=document.createElement('script');js.src=dir+'leaflet.js';js.onload=cb;js.onerror=fail;document.head.appendChild(js);
+  };
+  add('',()=>add('leaflet/',()=>{$('mapNear').textContent='No se pudo cargar el mapa. Comprueba que leaflet.js y leaflet.css están subidos junto a index.html.'}));
 }
 function nearestStop(lat,lon){let best=null,bm=1e12;for(const s of D.stops){if(!IDX[s[0]])continue;const m=dist(lat,lon,s[2],s[3]);if(m<bm){bm=m;best=s}}return [best,bm]}
 function onMove(){const c=map.getCenter(),[s,m]=nearestStop(c.lat,c.lng);$('mapNear').textContent=s?'Parada más cercana: '+s[1]+' ('+fmtM(m)+')':''}
@@ -1198,7 +1316,7 @@ $('sharedList').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');if(del){store.set('siguiendo',followed().filter(x=>x.c!==del.dataset.del));drawShared();return}
   const b=e.target.closest('[data-c]');if(b)openFollow(null,b.dataset.c);
 });
-function drawHome(){drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
+function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION;
@@ -1210,6 +1328,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   drawHome();
   if(sg||okCode(vid))openFollow(sg,okCode(vid)?vid:null);
   else if(qp.get('mi')){const a=drawActive();if(a)resumeTrip(a)}
+  else if(!store.get('tour',0))openTour();
   if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}
   $('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—';
 }).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});

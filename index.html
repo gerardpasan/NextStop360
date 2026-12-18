@@ -158,6 +158,10 @@ button{cursor:pointer}
       <div class="lbl" style="margin-bottom:8px">Lugares frecuentes</div>
       <div class="chips" id="places"></div>
     </div>
+    <details id="tadList" style="margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 14px">
+      <summary style="min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600"><span class="pill" style="background:#7A4FB5;color:#fff">TAD</span>Bus a demanda de la EMT</summary>
+      <div id="tadItems" style="padding-bottom:12px"></div>
+    </details>
     <p class="muted" style="font-size:13px;margin-top:18px">Autobús EMT Palma, metro, tren y autobús TIB de Mallorca. Datos: EMT Palma y TIB / Consorci de Transports de Mallorca (CC BY 4.0), actualizados el <span id="upd">…</span>.</p>
   </section>
 
@@ -205,6 +209,7 @@ button{cursor:pointer}
       <div style="margin:4px 0 10px">No tenemos acceso a tu ubicación. Elige el punto de partida en el mapa.</div>
       <button class="btn" id="needMap">Elegir origen en el mapa</button>
     </div>
+    <div id="tadBox"></div>
     <div id="opts"></div>
     <div class="note" id="noOpts" style="margin-top:14px" hidden></div>
   </section>
@@ -472,7 +477,40 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v1.1.1';
+// Bus a demanda (TAD) de la EMT: sin paradas en los datos abiertos; horario por día (0=domingo … 6=sábado)
+const TAD_URL='https://www.emtpalma.cat/ca/emt?pageId=transporte_demanda_tad';
+const TAD=(()=>{const D=(a,b)=>[a,b],all=x=>[x,x,x,x,x,x,x],lv=(x,sab)=>[null,x,x,x,x,x,sab||null];return [
+ {id:'TaD1',n:'Son Gual – Son Ferriol – Son Llàtzer',z:['Son Gual'],e:['e804','e812'],h:all(D('06:45','21:15'))},
+ {id:'TaD2',n:"Torre de n'Hug – Son Sardina – Son Espases",z:["Torre de n'Hug"],e:['e374','e1074'],h:lv(D('06:45','20:45'),D('06:45','12:45')),fest:1},
+ {id:'TaD7',n:'Puntiró – Son Ferriol – Son Llàtzer',z:['Puntiró'],e:['e804','e812'],h:all(D('06:45','21:15'))},
+ {id:'TaD8',n:'la Soledat – CS Emili Darder',z:['la Soledat','CS Emili Darder','Centro de Salud Emili Darder'],e:['e395'],h:lv(D('06:45','20:45'),D('06:45','12:45')),fest:1},
+ {id:'TaD28',n:'Son Llinàs – Son Ferriol',z:['Son Llinàs'],e:['e812'],h:all(D('07:00','21:30'))},
+ {id:'TaD29',n:'Son Armadans – CS Casa del Mar',z:['Son Armadans','CS Casa del Mar','Centro de Salud Casa del Mar'],e:[],h:[null,D('07:30','20:30'),D('07:30','20:30'),D('07:30','20:30'),D('07:30','20:30'),D('07:30','15:30'),null],fest:1},
+ {id:'TaD31B',n:'Son Oms – Aquàrium',z:['Son Oms'],e:['e1356','e1996'],h:lv(D('07:00','21:30')),fest:1}]})();
+function tadHoy(t,now){
+  now=now||new Date();const h=t.h[now.getDay()];if(!h)return {on:false,txt:'Hoy no hay servicio'};
+  const m=now.getHours()*60+now.getMinutes(),mm=x=>{const[a,b]=x.split(':');return +a*60+ +b},f=x=>x.replace(/^0/,'');
+  if(m<mm(h[0]))return {on:false,txt:'Hoy de '+f(h[0])+' a '+f(h[1])};
+  if(m>mm(h[1]))return {on:false,txt:'Hoy ya ha terminado (era hasta las '+f(h[1])+')'};
+  return {on:true,txt:'En servicio hasta las '+f(h[1])};
+}
+function tadHorario(t){
+  const d=['dom','lun','mar','mié','jue','vie','sáb'],f=x=>x?x[0].replace(/^0/,'')+'–'+x[1].replace(/^0/,''):null,g=[];
+  for(let i=1;i<=7;i++){const k=i%7,v=f(t.h[k]);if(g.length&&g[g.length-1].v===v)g[g.length-1].b=k;else g.push({a:k,b:k,v})}
+  return g.map(x=>(x.a===x.b?d[x.a]:d[x.a]+'–'+d[x.b])+' '+(x.v||'sin servicio')).join(' · ')+(t.fest?' · festivos sin servicio':'');
+}
+function tadCard(t,full){
+  const s=tadHoy(t),links=t.e.filter(id=>S[id]);
+  return `<div class="note tadc" style="margin-top:12px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:#7A4FB5;color:#fff">${esc(t.id)}</span><b>${esc(t.n)}</b></div>
+    <div style="margin-top:6px;font-weight:600;color:${s.on?'#1F7A45':'var(--mute)'}">${esc(s.txt)}</div>
+    <div class="muted" style="font-size:13px;margin-top:2px">${esc(tadHorario(t))}</div>
+    <div style="margin-top:8px">Bus a demanda: <b>funciona con reserva previa</b>. No tiene horario de paso fijo ni paradas en nuestros datos, así que no podemos avisarte de la parada en este tramo.</div>
+    ${full&&links.length?`<div style="margin-top:10px">Enlaza con la red en:</div><div class="chips" style="margin-top:6px">${links.map(id=>`<button class="chip" data-tadgo="${esc(id)}">Ir hasta ${esc(S[id][1])}</button>`).join('')}</div>`:''}
+    <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
+  </div>`;
+}
+const VERSION = 'v1.2.0';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -527,19 +565,24 @@ function search(){
   if(v.length<2||!D){$('results').hidden=true;return}
   const pl=PLACES.filter(p=>norm(p[0]).includes(v)).map(p=>({type:'place',p}));
   const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).map(s=>({s,k:(norm(s[1]).startsWith(v)?0:norm(s[1]).includes(' '+v)?1:2)*1000+s[1].length})).sort((a,b)=>a.k-b.k).slice(0,8).map(x=>({type:'stop',s:x.s}));
-  const all=[...pl,...sp];
+  const td=[];TAD.forEach(t=>{const hit=t.z.find(z=>norm(z).includes(v))||((norm(t.id).startsWith(v)||'bus a demanda'.includes(v)||norm(t.n).includes(v))&&t.z[0]);if(hit)td.push({type:'tad',t,z:hit})});
+  const all=[...td,...pl,...sp];
   $('results').hidden=false;
   if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre o elige en el mapa.</span></div>';return}
-  $('results').innerHTML=all.map((x,i)=>x.type==='place'
+  $('results').innerHTML=all.map((x,i)=>x.type==='tad'
+    ?`<button class="row" data-i="${i}"><span class="pill" style="background:#7A4FB5;color:#fff">${esc(x.t.id)}</span><span><span class="t">${esc(x.z)}</span><br><span class="s">Bus a demanda · ${esc(x.t.n)}</span></span></button>`
+    :x.type==='place'
     ?`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">●</span><span><span class="t">${esc(x.p[0])}</span><br><span class="s">Lugar</span></span></button>`
     :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4]||'·')}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`).join('');
   $('results').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=all[+b.dataset.i];
-    if(x.type==='place')setDest(x.p[0],x.p[1],x.p[2]);else setDest(x.s[1],x.s[2],x.s[3],x.s[0])};
+    if(x.type==='tad')openTad(x.t,x.z);else if(x.type==='place')setDest(x.p[0],x.p[1],x.p[2]);else setDest(x.s[1],x.s[2],x.s[3],x.s[0])};
 }
 $('q').addEventListener('input',search);
 $('places').innerHTML=PLACES.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p[0])}</button>`).join('');
 $('places').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=PLACES[+b.dataset.i];setDest(p[0],p[1],p[2])}});
 $('mapDest').addEventListener('click',()=>openMap('dest'));
+$('tadList').addEventListener('toggle',()=>{if($('tadList').open)$('tadItems').innerHTML='<div class="muted" style="font-size:13px">Zonas sin bus regular. Pulsa una para ver cómo enlazar.</div>'+TAD.map((t,i)=>{const h=tadHoy(t);return `<button class="row" data-tadi="${i}"><span class="pill" style="background:#7A4FB5;color:#fff">${esc(t.id)}</span><span><span class="t">${esc(t.n)}</span><br><span class="s" style="color:${h.on?'#1F7A45':'var(--mute)'}">${esc(h.txt)}</span></span></button>`}).join('')});
+$('tadItems').addEventListener('click',e=>{const b=e.target.closest('[data-tadi]');if(b){const t=TAD[+b.dataset.tadi];openTad(t,t.z[0])}});
 
 // Planificador: líneas directas entre paradas cercanas al origen y al destino
 function nearStops(lat,lon,max,limit){
@@ -595,7 +638,14 @@ function options(){
   const X2=X1.filter(x=>!D1.length||x.total<D1[0].total);
   return [...D1.slice(0,4),...X2.slice(0,3)].sort((a,b)=>a.total-b.total).slice(0,6);
 }
-function setDest(name,lat,lon,stop){
+function openTad(t,zona){
+  st.tad=t;$('q').value='';$('results').hidden=true;$('planTitle').textContent=zona;$('planFrom').textContent='';
+  $('opts').innerHTML='';$('noOpts').hidden=true;$('needOrig').hidden=true;
+  $('tadBox').innerHTML=tadCard(t,true)+(t.e.some(id=>S[id])?'':'<div class="muted" style="margin-top:10px">Aún no sabemos dónde enlaza esta línea con el resto de la red.</div>');
+  show('s-plan');scrollTo(0,0);
+}
+function setDest(name,lat,lon,stop,keepTad){
+  if(!keepTad){st.tad=null;$('tadBox').innerHTML=''}
   st.dest={name,lat,lon,stop:stop||null};$('q').value='';$('results').hidden=true;
   $('planTitle').textContent=name;show('s-plan');plan();
 }
@@ -627,6 +677,9 @@ function plan(){
 function legInfo(legs){return legs.map(l=>{const r=ROUTES[l.ri],dd=r.d[l.di],c=cum(r,l.di);return {r,dd,a:S[dd.s[l.i]],b:S[dd.s[l.j]],n:l.j-l.i,min:Math.round(c[l.j]-c[l.i])}})}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){st.noGps=!(st.origin&&st.origin.gps);pickOpt(st.ops[+b.dataset.k])}});
 $('needMap').addEventListener('click',()=>openMap('origin'));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tadgo]');if(!b)return;const t=st.tad,id=b.dataset.tadgo,x=S[id];
+  $('tadBox').innerHTML=`<div class="note" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start"><span class="pill" style="background:#7A4FB5;color:#fff;flex:none">${esc(t.id)}</span><span>Vas hasta <b>${esc(x[1])}</b>, donde enlaza el bus a demanda. Recuerda reservarlo.</span></div>`;
+  setDest(x[1],x[2],x[3],id,true)});
 $('back1').addEventListener('click',()=>show('s-dest'));
 $('back2').addEventListener('click',()=>show(st.quick?'s-quick':'s-plan'));
 

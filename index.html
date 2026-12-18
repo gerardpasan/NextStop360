@@ -303,7 +303,7 @@ button{cursor:pointer}
       <button class="btn sec" id="test">Probar alarma</button>
       <button class="btn sec" id="stop">Cancelar</button>
     </div>
-    <p class="muted" style="font-size:13px;text-align:center">Deja la pantalla encendida y el volumen alto mientras dure el viaje.</p>
+    <p class="muted" style="font-size:13px;text-align:center">Mejor con la pantalla encendida y el volumen alto. Si la bloqueas, te avisaremos con una notificación a la hora prevista.</p>
   </section>
   <section id="s-xfer" hidden>
     <div style="text-align:center;padding:20px 0 6px">
@@ -472,7 +472,7 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -772,7 +772,7 @@ const TOUR=[
    l:['<b>✓</b> Ven tu posición en directo y cuánto te falta','<b>✓</b> Reciben una notificación cuando llegas','<b>✓</b> Podéis escribiros durante el viaje']},
   {art:ICON('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
    t:'Dos permisos y listo',p:'Para que todo funcione, cuando te lo pida acepta:',
-   l:['<b>1</b> La ubicación, para saber dónde estás','<b>2</b> Las notificaciones, para los avisos y mensajes','<b>3</b> Durante el viaje, deja la pantalla encendida y el volumen alto'],last:true}
+   l:['<b>1</b> La ubicación, para saber dónde estás','<b>2</b> Las notificaciones, para los avisos y mensajes','<b>3</b> Mejor con la pantalla encendida; si se apaga, te avisamos igualmente con una notificación'],last:true}
 ];
 let tourI=0;
 function drawTour(){
@@ -839,17 +839,36 @@ function followLink(){return APP_URL?(st.live&&st.live.codigo?APP_URL+'?v='+st.l
 // Viaje en directo: crea el viaje en el servidor y envía la posición mientras dura
 const LIVE_EVERY=20000;
 async function liveStart(){
-  if(st.live||!chosen().length)return;
+  const share=chosen().length>0;
+  // Sin contactos, el viaje se crea solo para las alarmas de respaldo (si hay permiso de notificaciones)
+  if(!share&&st.permP)try{await Promise.race([st.permP,new Promise(r=>setTimeout(r,15000))])}catch(e){}
+  const alarm=APP_URL&&'Notification' in window&&Notification.permission==='granted';
+  if(st.live||(!share&&!alarm))return;
   try{const r=await sb('ns360_crear',{nombre:store.get('me',''),itinerario:followObj(),eta:etaDate().toISOString(),app_url:APP_URL||null});
-    if(r&&r.id){st.live={id:r.id,secreto:r.secreto,codigo:r.codigo,last:0,seen:0};mineSubscribe()}}catch(e){}
+    if(r&&r.id){st.live={id:r.id,secreto:r.secreto,codigo:r.codigo,last:0,seen:0,share};await mineSubscribe();schedSend(true)}}catch(e){}
 }
 function liveSend(estado,lat,lon,prec,force){
   const L=st.live;if(!L||L.ended)return;const now=Date.now();
+  schedSend(false);
+  if(L.share===false&&estado==='en_camino')return; // sin contactos no se envía la posición
   if(!force&&now-L.last<LIVE_EVERY)return;L.last=now;
   sb('ns360_actualizar',{id:L.id,secreto:L.secreto,lat:lat??null,lon:lon??null,prec:prec??null,estado,eta:etaDate().toISOString()}).catch(()=>{});
   if(estado==='llegado'||estado==='cancelado')L.ended=true;
 }
-function liveStop(){const s=trip&&S[trip.seq[trip.cur]];if(st.live)liveSend('en_camino',s?s[2]:null,s?s[3]:null,null,false)}
+// Alarmas de respaldo: el servidor envía «Prepárate» y «¡Bájate ya!» a su hora aunque la pantalla esté apagada
+function schedSend(force){
+  const L=st.live;if(!L||L.ended||!trip||trip.done)return;
+  const tt=trip.tt,ti=trip.ti,pi=ti-trip.pre,now=Date.now();
+  // Con GPS se cuenta desde la parada actual; sin GPS, desde la parada de referencia con el horario
+  const at=i=>trip.gps?now+(tt[i]-tt[trip.cur])*60000:trip.t0+(tt[i]-tt[trip.ref])*60000;
+  const lleg=at(ti)-60000,pre=trip.pre&&!trip.preDone&&pi>trip.cur?at(pi)-30000:null;
+  const prev=L.sched||{};
+  if(!force&&prev.lleg&&Math.abs(prev.lleg-lleg)<45000&&(prev.pre==null)===(pre==null)&&(!pre||Math.abs(prev.pre-pre)<45000))return;
+  L.sched={lleg,pre};
+  sb('ns360_programar',{id:L.id,secreto:L.secreto,pre_at:pre?new Date(pre).toISOString():null,lleg_at:new Date(lleg).toISOString(),
+    parada:S[trip.seq[ti]][1],parada_pre:pi>=0?S[trip.seq[pi]][1]:null,transbordo:st.leg<st.legs.length-1}).catch(()=>{});
+}
+function schedClear(){const L=st.live;if(!L||L.ended)return;L.sched={};sb('ns360_programar',{id:L.id,secreto:L.secreto,pre_at:null,lleg_at:null,parada:null,parada_pre:null,transbordo:false}).catch(()=>{})}
 async function pushSub(){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||!navigator.serviceWorker.controller&&!APP_URL)return null;
   if(Notification.permission!=='granted')return null;
@@ -939,7 +958,7 @@ function shareButtons(textFn){
     :`<button class="chip" data-share="1">Enviar a ${esc(c.name)}</button>`).join('')
     +'<button class="chip" data-share="1">Otra app…</button>';
 }
-$('tripShareBtns').addEventListener('click',e=>{const a=e.target.closest('a[data-ph]');if(a){a.href=waUrl(a.dataset.ph,itinText());return}if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
+$('tripShareBtns').addEventListener('click',e=>{if(st.live&&st.live.share===false&&e.target.closest('a,[data-share]')){st.live.share=true;$('tChat').hidden=false;if(trip){const c=S[trip.seq[trip.cur]];liveSend('en_camino',c[2],c[3],null,true)}}const a=e.target.closest('a[data-ph]');if(a){a.href=waUrl(a.dataset.ph,itinText());return}if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
 $('doneBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(arrivedText(),'He llegado')});
 $('doneOk').addEventListener('click',()=>{show('s-dest');drawHome()});
 
@@ -1043,7 +1062,7 @@ function startTrip(restore){
   if(restore&&restore.type)restore=null; // llamada desde un clic
   unlock();
   // Pedir permiso de notificaciones dentro del clic (para recibir mensajes)
-  try{if(!restore&&chosen().length&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  st.permP=null;try{if(!restore&&'Notification' in window&&Notification.permission==='default')st.permP=Notification.requestPermission()}catch(e){}
   const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
   let mins=Math.max(0,+$('mins').value||0);
   trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,cp:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false,bkAt:0};
@@ -1057,13 +1076,14 @@ function startTrip(restore){
   $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
   show('s-trip');draw();lock();initTripMap();
   $('tripShare').hidden=st.leg>0;
-  const chatOn=()=>{$('tChat').hidden=!st.live;if(st.live){clearInterval(trip&&trip.cp);if(trip)trip.cp=setInterval(pollMine,10000);pollMine()}};
+  const chatOn=()=>{$('tChat').hidden=!st.live||st.live.share===false;if(st.live){clearInterval(trip&&trip.cp);if(trip)trip.cp=setInterval(pollMine,10000);pollMine()}};
   if(restore){$('tripShareBtns').innerHTML=shareButtons(itinText);chatOn()}
   else if(st.leg===0){
     st.live=null;$('tChat').hidden=true;$('tripShareBtns').innerHTML='<span class="muted">Preparando el enlace…</span>';
     const t=setTimeout(()=>{$('tripShareBtns').innerHTML=shareButtons(itinText)},4000);
     liveStart().then(()=>{clearTimeout(t);$('tripShareBtns').innerHTML=shareButtons(itinText);const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true);chatOn();saveActive()});
   }else{const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true);chatOn()}
+  setTimeout(()=>schedSend(true),300);
   trip.tm=setInterval(tick,4000);
   startGps();saveActive();
 }
@@ -1111,9 +1131,9 @@ function draw(){
     rows.push(`<div class="${c}"><i></i>${n}${tag}</div>`);
   }
   $('tl').innerHTML=rows.join('');
-  if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
+  if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime();schedSend(true)}
 }
-function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);const more=st.leg<st.legs.length-1;{const g=S[trip.seq[trip.ti]];liveSend(more?'transbordo':'llegado',g[2],g[3],null,true)}startAlarm(S[trip.seq[trip.ti]][1],more?'Transbordo: aquí cambias de línea':sub)}
+function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);const more=st.leg<st.legs.length-1;if(more)schedClear();{const g=S[trip.seq[trip.ti]];liveSend(more?'transbordo':'llegado',g[2],g[3],null,true)}startAlarm(S[trip.seq[trip.ti]][1],more?'Transbordo: aquí cambias de línea':sub)}
 function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearInterval(trip.cp);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}
   if(trip.done&&st.leg<st.legs.length-1){
     const n=legInfo([st.legs[st.leg+1]])[0],here=S[st.stop],m=dist(here[2],here[3],n.a[2],n.a[3]);
@@ -1208,9 +1228,16 @@ function liveInfo(d,legs){
   let k=0,pos=null;
   if(d.lat!=null){let bm=1e12;legs.forEach((l,kk)=>{for(let x=l.i;x<=l.j;x++){const s=S[l.seq[x]],m=dist(d.lat,d.lon,s[2],s[3]);if(m<bm){bm=m;k=kk;pos=x}}})}
   if(pos===null){k=0;pos=legs[0].i}
+  const ago=Math.max(0,Math.round((new Date(d.ahora)-new Date(d.actualizado))/1000));
+  const fin=d.estado==='llegado'||d.estado==='cancelado',stale=!fin&&ago>90;
+  let estDone=false;
+  if(stale){ // avanzar por el recorrido los minutos que lleva sin enviar posición
+    let el=ago/60;
+    for(;;){const L=legs[k];while(pos<L.j&&L.c[pos+1]-L.c[pos]<=el){el-=L.c[pos+1]-L.c[pos];pos++}
+      if(pos<L.j)break;if(k===legs.length-1){estDone=true;break}el-=XPEN;if(el<0)break;k++;pos=legs[k].i}
+  }
   let left=legs[k].j-pos;for(let m=k+1;m<legs.length;m++)left+=legs[m].j-legs[m].i;
-  return {dest,k,pos,left,done:d.estado==='llegado',cancel:d.estado==='cancelado',eta:d.eta?new Date(d.eta):null,
-    ago:Math.max(0,Math.round((new Date(d.ahora)-new Date(d.actualizado))/1000))};
+  return {dest,k,pos,left,done:d.estado==='llegado',cancel:d.estado==='cancelado',eta:d.eta?new Date(d.eta):null,ago,stale,estDone};
 }
 function drawFollow(){
   if(!fv)return;
@@ -1220,11 +1247,15 @@ function drawFollow(){
   let k=0,pos=null,done=false,arrive=null,lat=null,lon=null,prec=null,l;
   if(live){
     const inf=liveInfo(d,fv.legs);k=inf.k;pos=inf.pos;done=inf.done;arrive=inf.eta?inf.eta.getTime():null;
-    lat=d.lat;lon=d.lon;prec=d.prec;
-    $('fT').textContent=fv.n+(inf.cancel?' ha cancelado el viaje':done?' ha llegado':' va de camino');
-    $('fNote').textContent=lat==null?'Esperando su primera posición…':
-      (prec!=null?'Posición en directo (GPS ±'+Math.round(prec)+' m)':'Posición aproximada (sin GPS, por ejemplo en el metro)')+' · actualizada hace '+(inf.ago<60?inf.ago+' s':Math.round(inf.ago/60)+' min')+'.';
-    $('fGmaps').hidden=lat==null;if(lat!=null)$('fGmaps').href='https://www.google.com/maps/search/?api=1&query='+lat.toFixed(6)+','+lon.toFixed(6);
+    lat=inf.stale?null:d.lat;lon=inf.stale?null:d.lon;prec=inf.stale?null:d.prec;
+    const mins=Math.round(inf.ago/60);
+    $('fT').textContent=fv.n+(inf.cancel?' ha cancelado el viaje':done?' ha llegado':inf.estDone?' debería haber llegado':' va de camino');
+    $('fNote').textContent=d.lat==null?'Esperando su primera posición…':
+      inf.stale?'Su móvil no envía la posición desde hace '+mins+' min (pantalla bloqueada o sin cobertura). Mostramos dónde debería ir según el horario. Te avisaremos si no llega a su hora.':
+      (prec!=null?'Posición en directo (GPS ±'+Math.round(prec)+' m)':'Posición aproximada (sin GPS, por ejemplo en el metro)')+' · actualizada hace '+(inf.ago<60?inf.ago+' s':mins+' min')+'.';
+    $('fNote').style.background=inf.stale?'#FDECEA':'';
+    $('fGmaps').hidden=d.lat==null;if(d.lat!=null){$('fGmaps').href='https://www.google.com/maps/search/?api=1&query='+d.lat.toFixed(6)+','+d.lon.toFixed(6);$('fGmaps').textContent=inf.stale?'Ver su última posición en Google Maps':'Abrir su posición en Google Maps'}
+    if(inf.estDone)done=false;
   }else{
     let el=(Date.now()-fv.t0)/60000;arrive=fv.t0;
     for(const x of fv.legs)arrive+=(x.c[x.j]-x.c[x.i])*60000;arrive+=(fv.legs.length-1)*XPEN*60000;
@@ -1240,7 +1271,7 @@ function drawFollow(){
     $('fEta').textContent=live&&d.llegada?'A las '+hhmm(new Date(d.llegada)):arrive?'Llegada prevista: '+hhmm(new Date(arrive)):'';pos=l.j;
   }else{
     let left=l.j-pos;for(let m=k+1;m<fv.legs.length;m++)left+=fv.legs[m].j-fv.legs[m].i;
-    $('fLeft').textContent=left;$('fLeftTxt').textContent=left===1?'parada para llegar':'paradas para llegar';
+    $('fLeft').textContent=left;$('fLeftTxt').textContent=left===0?'según el horario ya debería estar allí':left===1?'parada para llegar':'paradas para llegar';
     $('fEta').textContent=(live&&d.estado==='transbordo'?'Haciendo transbordo · ':'')+(arrive?'Llegada prevista sobre las '+hhmm(new Date(arrive)):'');
   }
   const rows=[];for(let x=l.i;x<=l.j;x++){const c=x===l.j?'tg':x===pos?'now':'';rows.push(`<div class="${c}"><i></i>${esc(S[l.seq[x]][1])}${x===pos&&!done?(live&&prec!=null?' · aquí':' · aquí más o menos'):x===l.j?(k<fv.legs.length-1?' · transbordo':' · destino'):''}</div>`)}
@@ -1302,8 +1333,8 @@ function drawShared(){
   $('sharedList').innerHTML=l.map((x,i)=>{
     const d=sCache[x.c],legs=d&&!d.gone&&parseLegs(d.itinerario);let txt='Cargando…',col='var(--mute)';
     if(d&&legs){const inf=liveInfo(d,legs);
-      txt=inf.cancel?'Ha cancelado el viaje':inf.done?'Ha llegado a '+inf.dest+(d.llegada?' · '+hhmm(new Date(d.llegada)):''):(inf.left+(inf.left===1?' parada':' paradas')+' para llegar a '+inf.dest+(inf.eta?' · ~'+hhmm(inf.eta):''));
-      col=inf.done?'var(--acc)':'#1E88E5';
+      txt=inf.cancel?'Ha cancelado el viaje':inf.done?'Ha llegado a '+inf.dest+(d.llegada?' · '+hhmm(new Date(d.llegada)):''):(inf.left+(inf.left===1?' parada':' paradas')+' para llegar a '+inf.dest+(inf.eta?' · ~'+hhmm(inf.eta):'')+(inf.stale?' · su móvil no envía la posición':''));
+      col=inf.done?'var(--acc)':inf.stale?'#D93A2B':'#1E88E5';
       if(d.lat!=null)pts.push({p:[d.lat,d.lon],n:d.nombre||x.n||'Contacto',done:inf.done});}
     const unread=d&&d.mensajes?d.mensajes.filter(m=>m.de==='viajero'&&m.id>(x.seen||0)).length:0;
     return `<div class="row" style="padding-right:6px"><button data-c="${esc(x.c)}" style="flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:0;min-height:44px"><span class="pill" style="background:${col};color:#fff">●</span><span><span class="t">${esc((d&&d.nombre)||x.n||'Contacto')}</span>${unread?`<span class="badge">${unread}</span>`:''}<br><span class="s">${esc(txt)}</span></span></button><button class="chip" data-del="${esc(x.c)}" aria-label="Dejar de seguir">✕</button></div>`;

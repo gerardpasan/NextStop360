@@ -1,6 +1,6 @@
 // Service worker de NextStop360: permite instalar la app y usarla sin conexión.
 // Cambia CACHE en cada versión para que los móviles descarguen los archivos nuevos.
-const CACHE = 'nextstop360-v1.0.2';
+const CACHE = 'nextstop360-v1.1.0';
 const FILES = [
   './', 'index.html', 'data.json', 'manifest.webmanifest',
   'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
@@ -43,9 +43,13 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'NextStop360', body: e.data ? e.data.text() : '' }; }
+  const alarma = d.tipo === 'alarma';
   e.waitUntil(self.registration.showNotification(d.title || 'NextStop360', {
     body: d.body || '', tag: d.tag || 'ns360', renotify: true,
-    icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [200, 100, 200],
+    icon: 'icon-192.png', badge: 'icon-192.png',
+    // Las alarmas de bajada vibran más y no se cierran solas
+    vibrate: alarma ? [800, 300, 800, 300, 800, 300, 800, 300, 800] : [200, 100, 200],
+    requireInteraction: alarma, silent: false,
     data: { url: d.url || './' }
   }));
 });

@@ -96,6 +96,16 @@ button{cursor:pointer}
   <section id="s-dest">
     <h1 style="margin:8px 0 4px;font-size:34px;line-height:1.08">¿A dónde vas?</h1>
     <p class="muted" style="margin:0 0 16px">Elige tu destino. Te recomendamos cómo ir y te avisamos cuando tengas que bajar.</p>
+    <button class="card" id="activeBanner" hidden style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:14px;color:var(--ink);border:2px solid var(--acc)">
+      <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px">▶</span>
+      <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
+      <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
+    </button>
+    <div id="sharedWrap" hidden style="margin-bottom:18px">
+      <div class="lbl" style="margin-bottom:8px">Viajes compartidos contigo</div>
+      <div id="sharedMap" style="isolation:isolate;height:200px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px;overflow:hidden" hidden aria-label="Mapa de los viajes compartidos contigo"></div>
+      <div class="card" id="sharedList"></div>
+    </div>
     <button class="card" id="quickBtn" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:18px;color:var(--ink)">
       <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span>
       <span style="flex:1"><span style="font-weight:600;display:block">Ya voy en el bus, metro o tren</span><span class="muted">Solo avísame de mi parada</span></span>
@@ -112,6 +122,11 @@ button{cursor:pointer}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       <div style="flex:1"><div class="lbl">Desde</div><div id="origTxt" style="font-weight:500">Mi ubicación</div></div>
       <button class="chip" id="origBtn">Cambiar</button>
+    </div>
+    <div id="histWrap" style="margin-top:18px" hidden>
+      <div class="lbl" style="margin-bottom:8px">Tus viajes recientes</div>
+      <div class="card" id="hist"></div>
+      <button class="chip" id="histAll" style="margin-top:8px" hidden>Ver todos</button>
     </div>
     <div id="favWrap" style="margin-top:18px" hidden>
       <div class="lbl" style="margin-bottom:8px">Guardados</div>
@@ -225,6 +240,16 @@ button{cursor:pointer}
   .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mute)}
   .stat b{display:block;color:var(--ink);font-size:14px;margin-top:2px}
   </style>
+  <style>
+  .chat{padding:14px;margin-top:12px}
+  .msgs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin:8px 0}
+  .msg{max-width:82%;padding:8px 12px;border-radius:14px;font-size:15px;line-height:1.35;background:var(--soft);align-self:flex-start;overflow-wrap:anywhere}
+  .msg.me{background:var(--acc);color:var(--on);align-self:flex-end}
+  .msg small{display:block;font-size:12px;opacity:.8;margin-bottom:1px}
+  .send{display:flex;gap:8px;margin-top:8px}
+  .send input{flex:1}
+  .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#D93A2B;color:#fff;font-size:12px;font-weight:700;margin-left:6px}
+  </style>
   <section id="s-trip" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div style="display:flex;gap:10px;align-items:center"><div class="pill" id="tPill"></div><div style="font-weight:600" id="tHead"></div></div>
@@ -243,11 +268,18 @@ button{cursor:pointer}
       <div class="chips" id="tripShareBtns"></div>
       <button class="chip" id="previewFollow" style="margin-top:8px">Ver lo que verán ellos</button>
     </div>
+    <div class="card chat" id="tChat" hidden>
+      <div style="font-weight:600">Mensajes<span class="badge" id="tBadge" hidden></span></div>
+      <div class="msgs" id="tMsgs" aria-live="polite"><div class="muted">Aún no hay mensajes. Quien sigue tu viaje puede escribirte.</div></div>
+      <div class="chips" id="tQuick"></div>
+      <div class="send"><label for="tIn" class="lbl" style="position:absolute;left:-9999px">Escribe un mensaje</label><input id="tIn" class="field" maxlength="300" autocomplete="off" placeholder="Escribe un mensaje"><button class="btn" id="tSend" style="width:auto">Enviar</button></div>
+    </div>
     <div class="stat" style="margin-top:12px">
       <div>GPS<b id="gpsS">Buscando…</b></div>
       <div>Respaldo<b id="bkS">No</b></div>
       <div>Pantalla<b id="wlS">–</b></div>
     </div>
+    <div class="note" id="gpsHelp" style="margin-top:12px" hidden></div>
     <div class="note" id="noGps" style="margin-top:12px" hidden>Sin GPS: seguimos tu avance con el horario. Si vas adelantado, toca <b>+1 parada</b> al pasar por una. <b>Simular viaje</b> lo muestra más rápido.</div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px">
       <button class="btn sec" id="sim">Simular viaje</button>
@@ -275,11 +307,19 @@ button{cursor:pointer}
     <div class="cnt" style="margin-top:8px"><div class="big" id="fLeft">–</div><div><h2 style="margin:0;font-size:22px;line-height:1.15" id="fLeftTxt"></h2><div class="muted" id="fEta"></div></div></div>
     <div id="fmap" style="isolation:isolate;height:260px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-top:12px;overflow:hidden" aria-label="Mapa del viaje"></div>
     <div class="note" id="fNote" style="margin-top:10px;font-size:13px">Posición estimada según el horario oficial, no es su GPS.</div>
-    <button class="btn" id="fNotify" style="margin-top:10px" hidden>Avisarme cuando llegue</button>
+    <a id="fGmaps" class="chip" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin-top:8px;text-decoration:none;color:inherit" hidden>Abrir su posición en Google Maps</a>
+    <button class="btn" id="fNotify" style="margin-top:10px" hidden>Avisarme al llegar y de sus mensajes</button>
     <div class="muted" id="fNotifyS" style="font-size:13px;margin-top:6px" hidden></div>
+    <div class="card chat" id="fChat" hidden>
+      <div style="font-weight:600" id="fChatT">Mensajes</div>
+      <div class="msgs" id="fMsgs" aria-live="polite"></div>
+      <div class="chips" id="fQuick"></div>
+      <div id="fMeWrap" style="margin-top:8px" hidden><label class="lbl" for="fMe">Tu nombre (lo verá en tus mensajes)</label><input id="fMe" class="field" style="margin-top:6px" maxlength="40" autocomplete="given-name" placeholder="Ej.: Mamá"></div>
+      <div class="send"><label for="fIn" class="lbl" style="position:absolute;left:-9999px">Escribe un mensaje</label><input id="fIn" class="field" maxlength="300" autocomplete="off" placeholder="Escribe un mensaje"><button class="btn" id="fSend" style="width:auto">Enviar</button></div>
+    </div>
     <div class="card tl" id="fTl" style="margin-top:12px"></div>
     <button class="btn" id="fInstall" style="margin-top:14px">Instalar NextStop360</button>
-    <button class="btn sec" id="fHome" style="margin-top:10px">Ir a la app</button>
+    <button class="btn sec" id="fHome" style="margin-top:10px">Ver todos los viajes compartidos conmigo</button>
   </section>
 
   <section id="s-done" hidden>
@@ -354,7 +394,7 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v0.8.0';
+const VERSION = 'v0.9.0';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -674,22 +714,88 @@ function followObj(){
   return {v:1,n:store.get('me',''),t0:trip&&st.leg===0?trip.t0:Date.now(),d:S[ls][1],legs:L};
 }
 function followCode(){return b64(JSON.stringify(followObj()))}
-function followLink(){return APP_URL?APP_URL+'?'+(st.live?'v='+st.live.id+'&':'')+'seguir='+followCode():''}
+function followLink(){return APP_URL?(st.live&&st.live.codigo?APP_URL+'?v='+st.live.codigo:APP_URL+'?seguir='+followCode()):''}
 
 // Viaje en directo: crea el viaje en el servidor y envía la posición mientras dura
 const LIVE_EVERY=20000;
 async function liveStart(){
   if(st.live||!chosen().length)return;
   try{const r=await sb('ns360_crear',{nombre:store.get('me',''),itinerario:followObj(),eta:etaDate().toISOString(),app_url:APP_URL||null});
-    if(r&&r.id){st.live={id:r.id,secreto:r.secreto,last:0};store.set('live',st.live)}}catch(e){}
+    if(r&&r.id){st.live={id:r.id,secreto:r.secreto,codigo:r.codigo,last:0,seen:0};mineSubscribe()}}catch(e){}
 }
 function liveSend(estado,lat,lon,prec,force){
-  const L=st.live;if(!L)return;const now=Date.now();
+  const L=st.live;if(!L||L.ended)return;const now=Date.now();
   if(!force&&now-L.last<LIVE_EVERY)return;L.last=now;
   sb('ns360_actualizar',{id:L.id,secreto:L.secreto,lat:lat??null,lon:lon??null,prec:prec??null,estado,eta:etaDate().toISOString()}).catch(()=>{});
-  if(estado==='llegado'||estado==='cancelado'){st.live=null;store.set('live',null)}
+  if(estado==='llegado'||estado==='cancelado')L.ended=true;
 }
 function liveStop(){const s=trip&&S[trip.seq[trip.cur]];if(st.live)liveSend('en_camino',s?s[2]:null,s?s[3]:null,null,false)}
+async function pushSub(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||!navigator.serviceWorker.controller&&!APP_URL)return null;
+  if(Notification.permission!=='granted')return null;
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);if(!reg)return null;
+  const pub=await sb('ns360_vapid');
+  return (await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(pub)});
+}
+async function mineSubscribe(){try{const sub=await pushSub();if(sub&&st.live)await sb('ns360_viajero_push',{id:st.live.id,secreto:st.live.secreto,sub:sub.toJSON()})}catch(e){}}
+const QUICK_V=['Ya casi estoy','Voy con retraso','Ya he llegado','Ahora no puedo hablar'];
+const QUICK_S=['¿Ya has llegado?','¿Dónde estás?','Te espero en la salida','Vale, gracias'];
+const msgHtml=(ms,mine)=>ms.map(m=>`<div class="msg${mine(m)?' me':''}">${mine(m)?'':`<small>${esc(m.quien||(m.de==='viajero'?'Viajero':'Contacto'))}</small>`}${esc(m.texto)}<small style="text-align:right">${hhmm(new Date(m.t))}</small></div>`).join('');
+async function pollMine(){
+  if(!st.live||!st.live.codigo)return;
+  try{
+    const d=await sb('ns360_ver_c',{c:st.live.codigo});if(!d)return;
+    const ms=d.mensajes||[],L=st.live,nuevos=ms.filter(m=>m.de==='seguidor'&&m.id>(L.seen||0));
+    $('tMsgs').innerHTML=ms.length?msgHtml(ms,m=>m.de==='viajero'):'<div class="muted">Aún no hay mensajes. Quien sigue tu viaje puede escribirte.</div>';
+    $('tMsgs').scrollTop=1e6;
+    if(nuevos.length){const m=nuevos[nuevos.length-1];if(L.seen){chime();toast('Mensaje de '+(m.quien||'tu contacto')+': '+m.texto)}
+      L.unread=(L.unread||0)+(L.seen?nuevos.length:0);L.seen=m.id;saveActive()}
+    $('tBadge').hidden=!L.unread;$('tBadge').textContent=L.unread||'';
+  }catch(e){}
+}
+async function sendMine(t){
+  t=(t||'').trim();if(!t||!st.live)return;
+  try{await sb('ns360_msg_v',{id:st.live.id,secreto:st.live.secreto,texto:t});$('tIn').value='';st.live.unread=0;pollMine()}catch(e){toast('No se pudo enviar. Revisa la conexión.')}
+}
+$('tQuick').innerHTML=QUICK_V.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('tQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)sendMine(b.dataset.q)});
+$('tSend').addEventListener('click',()=>sendMine($('tIn').value));
+$('tIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendMine($('tIn').value)});
+$('tMsgs').addEventListener('click',()=>{if(st.live){st.live.unread=0;$('tBadge').hidden=true}});
+
+// Viaje en curso: se guarda para poder volver a él y para el historial
+function saveActive(){
+  if(!trip||!D)return;
+  store.set('activo',{upd:D.updated,legs:st.legs,leg:st.leg,dest:st.dest,ref:trip.ref,cur:trip.cur,t0:trip.t0,pre:st.pre,
+    bkAt:trip.bkAt||0,live:st.live,notify:[...notify],noGps:!!st.noGps,start:st.tripStart||Date.now()});
+}
+function clearActive(){store.set('activo',null)}
+function addHist(estado){
+  if(!st.dest||!st.legs)return;
+  const h=store.get('hist',[]).filter(x=>Date.now()-x.start<30*864e5);
+  h.unshift({dest:st.dest,lines:legInfo(st.legs).map(l=>MODE[l.r.m]+' '+l.r.n).join(' + '),start:st.tripStart||Date.now(),end:Date.now(),estado});
+  store.set('hist',h.slice(0,50));drawHist();
+}
+let histAll=false;
+function drawHist(){
+  const h=store.get('hist',[]).filter(x=>Date.now()-x.start<30*864e5);
+  $('histWrap').hidden=!h.length;$('histAll').hidden=h.length<=5;$('histAll').textContent=histAll?'Ver menos':'Ver todos ('+h.length+')';
+  const day=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Hoy':d.toDateString()===y.toDateString()?'Ayer':d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+  $('hist').innerHTML=(histAll?h:h.slice(0,5)).map((x,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:${x.estado==='llegado'?'var(--acc)':'var(--mute)'}">${x.estado==='llegado'?'✓':'✕'}</span><span><span class="t">${esc(x.dest.name)}</span><br><span class="s">${day(x.start)} ${hhmm(new Date(x.start))} · ${esc(x.lines)} · ${Math.max(1,Math.round((x.end-x.start)/60000))} min${x.estado==='llegado'?'':' · cancelado'}</span></span></button>`).join('');
+  $('hist').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=(histAll?h:h.slice(0,5))[+b.dataset.i];setDest(x.dest.name,x.dest.lat,x.dest.lon,x.dest.stop)};
+}
+$('histAll').addEventListener('click',()=>{histAll=!histAll;drawHist()});
+function drawActive(){
+  const a=store.get('activo',null),ok=a&&D&&a.upd===D.updated&&Date.now()-a.t0<6*36e5&&!trip;
+  $('activeBanner').hidden=!ok;if(ok)$('activeTxt').textContent='A '+a.dest.name+' · desde las '+hhmm(new Date(a.start));
+  return ok?a:null;
+}
+function resumeTrip(a){
+  st.legs=a.legs;st.dest=a.dest;st.pre=a.pre;st.noGps=a.noGps;st.tripStart=a.start;notify=new Set(a.notify||[]);
+  setLeg(a.leg);$('from').value=String(a.ref);st.live=a.live;startTrip(a);
+}
+$('activeBanner').addEventListener('click',()=>{const a=drawActive();if(a)resumeTrip(a)});
+
 function etaDate(){
   let m=0;st.legs.forEach((l,k)=>{const c=cum(ROUTES[l.ri],l.di);
     if(k<st.leg)return;
@@ -715,7 +821,7 @@ function shareButtons(textFn){
 }
 $('tripShareBtns').addEventListener('click',e=>{const a=e.target.closest('a[data-ph]');if(a){a.href=waUrl(a.dataset.ph,itinText());return}if(e.target.closest('[data-share]'))shareText(itinText(),'Mi viaje')});
 $('doneBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(arrivedText(),'He llegado')});
-$('doneOk').addEventListener('click',()=>show('s-dest'));
+$('doneOk').addEventListener('click',()=>{show('s-dest');drawHome()});
 
 // Guardados: destinos
 function drawFavs(){
@@ -810,44 +916,66 @@ $('center').addEventListener('click',()=>{follow=true;if(me)tmap.setView(me.getL
 // Viaje
 let wake=null;
 async function lock(){try{wake=await navigator.wakeLock.request('screen');$('wlS').textContent='Siempre on'}catch(e){$('wlS').textContent='Manual'}}
-function startTrip(){
+function startTrip(restore){
+  if(restore&&restore.type)restore=null; // llamada desde un clic
   unlock();
-  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,mins=Math.max(0,+$('mins').value||0);
-  trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false};
+  // Pedir permiso de notificaciones dentro del clic (para recibir mensajes)
+  try{if(!restore&&chosen().length&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
+  let mins=Math.max(0,+$('mins').value||0);
+  trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,cp:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false,bkAt:0};
+  if(restore){trip.t0=restore.t0;trip.cur=Math.min(ti,Math.max(fi,restore.cur));mins=restore.bkAt>Date.now()?(restore.bkAt-Date.now())/60000:0}
+  else if(st.leg===0)st.tripStart=Date.now();
+  if(mins)trip.bkAt=Date.now()+mins*60000;
   pill($('tPill'),st.route);$('tHead').textContent=(st.legs.length>1?'Tramo '+(st.leg+1)+'/'+st.legs.length+' · ':'')+'Hacia '+st.route.d[st.dir].h;
-  $('bkS').textContent=mins?mins+' min':'No';
+  $('bkS').textContent=mins?Math.round(mins)+' min':'No';
   if(mins)trip.bk=setTimeout(()=>fire('Alarma por tiempo'),mins*60000);
+  $('gpsHelp').hidden=true;
   $('noGps').hidden=true;$('gpsS').textContent='Buscando…';$('sim').disabled=false;
   show('s-trip');draw();lock();initTripMap();
   $('tripShare').hidden=st.leg>0;
-  if(st.leg===0){
-    st.live=null;$('tripShareBtns').innerHTML='<span class="muted">Preparando el enlace…</span>';
+  const chatOn=()=>{$('tChat').hidden=!st.live;if(st.live){clearInterval(trip&&trip.cp);if(trip)trip.cp=setInterval(pollMine,10000);pollMine()}};
+  if(restore){$('tripShareBtns').innerHTML=shareButtons(itinText);chatOn()}
+  else if(st.leg===0){
+    st.live=null;$('tChat').hidden=true;$('tripShareBtns').innerHTML='<span class="muted">Preparando el enlace…</span>';
     const t=setTimeout(()=>{$('tripShareBtns').innerHTML=shareButtons(itinText)},4000);
-    liveStart().then(()=>{clearTimeout(t);$('tripShareBtns').innerHTML=shareButtons(itinText);const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true)});
-  }else{const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true)}
+    liveStart().then(()=>{clearTimeout(t);$('tripShareBtns').innerHTML=shareButtons(itinText);const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true);chatOn();saveActive()});
+  }else{const c=S[seq[fi]];liveSend('en_camino',c[2],c[3],null,true);chatOn()}
   trip.tm=setInterval(tick,4000);
-  if(navigator.geolocation){
-    try{trip.watch=navigator.geolocation.watchPosition(onPos,()=>noGps(),{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){noGps()}
-  }else noGps();
+  startGps();saveActive();
+}
+// GPS: se pide la posición al momento y se sigue vigilando; si falla, se explica por qué
+function startGps(){
+  if(!navigator.geolocation){noGps();return}
+  const err=e=>{
+    if(!trip)return;
+    if(e&&e.code===1){$('gpsS').textContent='Sin permiso';$('gpsHelp').hidden=false;
+      $('gpsHelp').innerHTML='<b>La ubicación está bloqueada para NextStop360.</b> Actívala en los ajustes del navegador (Ubicación → Permitir) y vuelve a abrir el aviso. Mientras, seguimos tu viaje con el horario.'}
+    noGps();
+  };
+  try{
+    navigator.geolocation.getCurrentPosition(onPos,err,{enableHighAccuracy:true,timeout:20000,maximumAge:10000});
+    trip.watch=navigator.geolocation.watchPosition(onPos,err,{enableHighAccuracy:true,maximumAge:5000});
+  }catch(e){noGps()}
 }
 function noGps(){if(!trip||trip.gps)return;$('gpsS').textContent='Por horario';$('noGps').hidden=false}
 function tick(){
   if(!trip||trip.gps||trip.sim||trip.done)return;
   const el=(Date.now()-trip.t0)/60000,base=trip.tt[trip.ref];let k=trip.cur;
   while(k<trip.ti&&trip.tt[k+1]-base<=el)k++;
-  if(k!==trip.cur){trip.cur=k;draw();const c=S[trip.seq[k]];moveMe(c[2],c[3],0);liveSend('en_camino',c[2],c[3],null,true)}
+  if(k!==trip.cur){trip.cur=k;draw();const c=S[trip.seq[k]];moveMe(c[2],c[3],0);liveSend('en_camino',c[2],c[3],null,true);saveActive()}
   if(el>=trip.tt[trip.ti]-base-0.5)fire('Llegando (según el horario)');
 }
 function onPos(p){
-  if(!trip||trip.sim)return;trip.gps=true;$('noGps').hidden=true;
+  if(!trip||trip.sim)return;const first=!trip.gps;trip.gps=true;$('noGps').hidden=true;$('gpsHelp').hidden=true;
   const {latitude:a,longitude:b,accuracy:acc}=p.coords;$('gpsS').textContent='± '+Math.round(acc)+' m';
   let best=trip.cur,bm=1e12;
   for(let i=0;i<=trip.ti;i++){const s=S[trip.seq[i]],m=dist(a,b,s[2],s[3]);if(m<bm){bm=m;best=i}}
   trip.cur=best;const t=S[trip.seq[trip.ti]],m=dist(a,b,t[2],t[3]);
-  draw();$('dist').textContent=fmtM(m)+' hasta la parada';moveMe(a,b,acc);liveSend('en_camino',a,b,acc,false);
+  draw();$('dist').textContent=fmtM(m)+' hasta la parada';moveMe(a,b,acc);liveSend('en_camino',a,b,acc,first);saveActive();
   if(m<250||(trip.cur>=trip.ti&&m<500))fire('Llegando');
 }
-function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);trip.t0=Date.now()-(trip.tt[trip.cur]-trip.tt[trip.ref])*60000;draw();const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0);if(!trip.gps)liveSend('en_camino',c[2],c[3],null,true);if(trip.cur>=trip.ti)fire('Llegando')}
+function advance(){if(!trip||trip.done)return;trip.cur=Math.min(trip.ti,trip.cur+1);trip.t0=Date.now()-(trip.tt[trip.cur]-trip.tt[trip.ref])*60000;draw();const c=S[trip.seq[trip.cur]];moveMe(c[2],c[3],0);if(!trip.gps)liveSend('en_camino',c[2],c[3],null,true);saveActive();if(trip.cur>=trip.ti)fire('Llegando')}
 function draw(){
   const left=trip.ti-trip.cur;
   $('left').textContent=left;$('leftTxt').textContent=left===1?'parada para bajar':'paradas para bajar';
@@ -863,7 +991,7 @@ function draw(){
   if(trip.pre&&!trip.preDone&&left<=trip.pre&&left>0){trip.preDone=true;chime()}
 }
 function fire(sub){if(!trip||trip.done)return;trip.done=true;trip.at=new Date();clearInterval(trip.sim);const more=st.leg<st.legs.length-1;{const g=S[trip.seq[trip.ti]];liveSend(more?'transbordo':'llegado',g[2],g[3],null,true)}startAlarm(S[trip.seq[trip.ti]][1],more?'Transbordo: aquí cambias de línea':sub)}
-function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}
+function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.watch)}catch(e){};clearInterval(trip.sim);clearInterval(trip.tm);clearInterval(trip.cp);clearTimeout(trip.bk);try{wake&&wake.release()}catch(e){};if(tmap){tmap.remove();tmap=null;me=null}
   if(trip.done&&st.leg<st.legs.length-1){
     const n=legInfo([st.legs[st.leg+1]])[0],here=S[st.stop],m=dist(here[2],here[3],n.a[2],n.a[3]);
     $('xT').textContent='Cambia al '+MODE[n.r.m].toLowerCase()+' '+n.r.n;
@@ -872,7 +1000,7 @@ function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.wat
     trip=null;show('s-xfer');return;
   }
   if(trip.done){
-    st.at=trip.at;
+    st.at=trip.at;addHist('llegado');clearActive();
     $('doneTxt').textContent=S[st.stop][1]+' · '+hhmm(trip.at);
     const cs=chosen();
     $('doneBtns').innerHTML=cs.map(c=>c.phone
@@ -881,16 +1009,18 @@ function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.wat
       +'<button class="row" data-share="1"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span class="t">Avisar por otra app</span></button>';
     trip=null;show('s-done');return;
   }
-  trip=null;show('s-dest')}
+  if(st.cancelled){addHist('cancelado');st.cancelled=false}
+  clearActive();trip=null;show('s-dest');drawHome()}
 $('go').addEventListener('click',startTrip);
 $('xGo').addEventListener('click',()=>{setLeg(st.leg+1);summary();startTrip()});
-$('xEnd').addEventListener('click',()=>{liveSend('cancelado',null,null,null,true);show('s-dest')});
+$('xEnd').addEventListener('click',()=>{liveSend('cancelado',null,null,null,true);addHist('cancelado');clearActive();show('s-dest');drawHome()});
 $('plus').addEventListener('click',advance);
 $('sim').addEventListener('click',()=>{if(!trip||trip.sim)return;unlock();$('gpsS').textContent='Simulado';$('noGps').hidden=true;$('sim').disabled=true;trip.sim=setInterval(advance,2500)});
-$('stop').addEventListener('click',()=>{stopAlarm();if(trip&&!trip.done)liveSend('cancelado',null,null,null,true);endTrip()});
+$('stop').addEventListener('click',()=>{stopAlarm();if(trip&&!trip.done){liveSend('cancelado',null,null,null,true);st.cancelled=true}endTrip()});
 
-// Seguir el viaje de otra persona: ?v=<id> (en directo, servidor) y ?seguir=<código> (estimado con el horario)
+// Seguir el viaje de otra persona: ?v=<código corto> (en directo) o ?seguir=<código largo> (estimado con el horario)
 let fv=null,fmap=null,fme=null,facc=null,fT=null;
+const okCode=c=>typeof c==='string'&&/^[A-Za-z0-9-]{6,40}$/.test(c);
 function parseLegs(o){
   const legs=[];
   for(const [key,di,from,to] of (o&&o.legs)||[]){
@@ -900,20 +1030,28 @@ function parseLegs(o){
   }
   return legs.length?legs:null;
 }
-function openFollow(code,liveId){
+// Lista local de viajes que me han compartido (24 h)
+function followed(){return store.get('siguiendo',[]).filter(x=>Date.now()-x.t<24*36e5)}
+function addFollowed(c,n){const l=followed().filter(x=>x.c!==c);l.unshift({c,n:n||'',t:Date.now(),seen:0});store.set('siguiendo',l.slice(0,20))}
+function updFollowed(c,f){const l=followed();const x=l.find(y=>y.c===c);if(x){f(x);store.set('siguiendo',l)}}
+function openFollow(code,live){
   let o=null;if(code){try{o=JSON.parse(unb64(code))}catch(e){}}
   const legs=parseLegs(o);
-  if(!legs&&!liveId){toast('El enlace de seguimiento no es válido o la línea ya no existe.');return}
-  fv={n:(o&&o.n)||'Tu contacto',t0:o?o.t0:Date.now(),legs,live:liveId?{id:liveId,data:null,prev:null}:null};
+  if(!legs&&!live){toast('El enlace de seguimiento no es válido o la línea ya no existe.');return}
+  fv={n:(o&&o.n)||'Tu contacto',t0:o?o.t0:Date.now(),legs,live:live?{c:live,data:null}:null};
+  if(live)addFollowed(live,fv.n);
+  $('fT').textContent=live?'Cargando el viaje…':fv.n+' va de camino';$('fS').textContent='';$('fLeft').textContent='–';$('fLeftTxt').textContent='';$('fEta').textContent='';$('fTl').innerHTML='';
+  $('fGmaps').hidden=true;$('fChat').hidden=!live;$('fMsgs').innerHTML='';
+  $('fMeWrap').hidden=!!store.get('me','');
   show('s-follow');setupFollow();
   clearInterval(fT);fT=setInterval(pollFollow,10000);pollFollow();
-  $('fNotify').hidden=!liveId;$('fNotifyS').hidden=true;
+  $('fNotify').hidden=!live;$('fNotify').disabled=false;$('fNotify').textContent='Avisarme al llegar y de sus mensajes';$('fNotifyS').hidden=true;
 }
 function setupFollow(){
-  if(fv.legs){$('fT').textContent=fv.n+' va de camino';$('fS').textContent=fv.legs.map(l=>MODE[l.r.m]+' '+l.r.n+' → '+S[l.seq[l.j]][1]).join(' · ')}
+  if(fv.legs)$('fS').textContent=fv.legs.map(l=>MODE[l.r.m]+' '+l.r.n+' → '+S[l.seq[l.j]][1]).join(' · ');
   drawFollow();
   loadLeaflet(()=>{
-    const L=window.L;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}
+    if(!fv)return;const L=window.L;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}
     fmap=L.map('fmap',{preferCanvas:true,zoomControl:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(fmap);
     const all=[];
@@ -927,47 +1065,56 @@ async function pollFollow(){
   if(!fv)return;
   if(fv.live){
     try{
-      const d=await sb('ns360_ver',{id:fv.live.id});
+      const d=await sb('ns360_ver_c',{c:fv.live.c});
+      if(!fv)return;
       if(d){
         const was=fv.live.data&&fv.live.data.estado;fv.live.data=d;fv.live.ok=true;
-        if(!fv.legs){fv.legs=parseLegs(d.itinerario);if(d.nombre)fv.n=d.nombre;if(fv.legs)setupFollow()}
         if(d.nombre)fv.n=d.nombre;
+        if(!fv.legs){fv.legs=parseLegs(d.itinerario);if(fv.legs)setupFollow()}
+        updFollowed(fv.live.c,x=>{x.n=fv.n;const ms=d.mensajes||[];if(ms.length)x.seen=ms[ms.length-1].id});
         if(was&&was!=='llegado'&&d.estado==='llegado'){unlock();chime();toast(fv.n+' ha llegado')}
-      }else fv.live.ok=false;
+        drawChat(d);
+      }else{fv.live.ok=false;fv.live.gone=true}
     }catch(e){fv.live.ok=false}
   }
   drawFollow();
 }
+// Resumen de un viaje en directo (para la pantalla de seguimiento y el panel)
+function liveInfo(d,legs){
+  const lastLeg=legs[legs.length-1],dest=S[lastLeg.seq[lastLeg.j]][1];
+  let k=0,pos=null;
+  if(d.lat!=null){let bm=1e12;legs.forEach((l,kk)=>{for(let x=l.i;x<=l.j;x++){const s=S[l.seq[x]],m=dist(d.lat,d.lon,s[2],s[3]);if(m<bm){bm=m;k=kk;pos=x}}})}
+  if(pos===null){k=0;pos=legs[0].i}
+  let left=legs[k].j-pos;for(let m=k+1;m<legs.length;m++)left+=legs[m].j-legs[m].i;
+  return {dest,k,pos,left,done:d.estado==='llegado',cancel:d.estado==='cancelado',eta:d.eta?new Date(d.eta):null,
+    ago:Math.max(0,Math.round((new Date(d.ahora)-new Date(d.actualizado))/1000))};
+}
 function drawFollow(){
   if(!fv)return;
   const live=fv.live&&fv.live.ok&&fv.live.data,d=live?fv.live.data:null;
+  if(fv.live&&fv.live.gone){$('fT').textContent='Este viaje ya no está disponible';$('fS').textContent='Los viajes compartidos se borran a las 24 horas.';$('fChat').hidden=true;$('fNotify').hidden=true;return}
   if(!fv.legs){$('fT').textContent='Cargando el viaje…';return}
-  const lastLeg=fv.legs[fv.legs.length-1],dest=S[lastLeg.seq[lastLeg.j]][1];
-  let k=0,pos=null,done=false,arrive,lat=null,lon=null,prec=null;
+  let k=0,pos=null,done=false,arrive=null,lat=null,lon=null,prec=null,l;
   if(live){
-    // En directo: la parada más cercana a su posición en el recorrido
-    done=d.estado==='llegado';arrive=d.eta?new Date(d.eta).getTime():null;
-    if(d.lat!=null){lat=d.lat;lon=d.lon;prec=d.prec;let bm=1e12;
-      fv.legs.forEach((l,kk)=>{for(let x=l.i;x<=l.j;x++){const s=S[l.seq[x]],m=dist(lat,lon,s[2],s[3]);if(m<bm){bm=m;k=kk;pos=x}}})}
-    if(pos===null){k=0;pos=fv.legs[0].i}
-    if(d.estado==='cancelado'){$('fT').textContent=fv.n+' ha cancelado el viaje'}else $('fT').textContent=fv.n+(done?' ha llegado':' va de camino');
-    const ago=Math.max(0,Math.round((new Date(d.ahora)-new Date(d.actualizado))/1000));
-    $('fNote').textContent=(prec!=null?'Posición en directo (GPS ±'+Math.round(prec)+' m)':'Posición aproximada (sin GPS, por ejemplo en el metro)')+' · actualizada hace '+(ago<60?ago+' s':Math.round(ago/60)+' min')+'.';
+    const inf=liveInfo(d,fv.legs);k=inf.k;pos=inf.pos;done=inf.done;arrive=inf.eta?inf.eta.getTime():null;
+    lat=d.lat;lon=d.lon;prec=d.prec;
+    $('fT').textContent=fv.n+(inf.cancel?' ha cancelado el viaje':done?' ha llegado':' va de camino');
+    $('fNote').textContent=lat==null?'Esperando su primera posición…':
+      (prec!=null?'Posición en directo (GPS ±'+Math.round(prec)+' m)':'Posición aproximada (sin GPS, por ejemplo en el metro)')+' · actualizada hace '+(inf.ago<60?inf.ago+' s':Math.round(inf.ago/60)+' min')+'.';
+    $('fGmaps').hidden=lat==null;if(lat!=null)$('fGmaps').href='https://www.google.com/maps/search/?api=1&query='+lat.toFixed(6)+','+lon.toFixed(6);
   }else{
-    // Estimado con el horario
     let el=(Date.now()-fv.t0)/60000;arrive=fv.t0;
-    for(const l of fv.legs)arrive+=(l.c[l.j]-l.c[l.i])*60000;arrive+=(fv.legs.length-1)*XPEN*60000;
-    for(k=0;k<fv.legs.length;k++){const l=fv.legs[k],dd=l.c[l.j]-l.c[l.i];if(el<dd){let x=l.i;while(x<l.j&&l.c[x+1]-l.c[l.i]<=el)x++;pos=x;break}el-=dd+XPEN;if(el<0){pos=fv.legs[k].j;break}}
+    for(const x of fv.legs)arrive+=(x.c[x.j]-x.c[x.i])*60000;arrive+=(fv.legs.length-1)*XPEN*60000;
+    for(k=0;k<fv.legs.length;k++){const x=fv.legs[k],dd=x.c[x.j]-x.c[x.i];if(el<dd){let y=x.i;while(y<x.j&&x.c[y+1]-x.c[x.i]<=el)y++;pos=y;break}el-=dd+XPEN;if(el<0){pos=fv.legs[k].j;break}}
     done=Date.now()>=arrive||pos===null;
     $('fT').textContent=fv.n+' va de camino';
-    $('fNote').textContent='Posición estimada según el horario oficial, no es su GPS.';
+    $('fNote').textContent=fv.live?'Sin conexión con el servidor: posición estimada según el horario.':'Posición estimada según el horario oficial, no es su GPS.';
   }
-  const l=fv.legs[Math.min(k,fv.legs.length-1)];if(pos===null)pos=l.j;
+  l=fv.legs[Math.min(k,fv.legs.length-1)];if(pos===null)pos=l.j;
+  const dest=S[fv.legs[fv.legs.length-1].seq[fv.legs[fv.legs.length-1].j]][1];
   if(done){
-    $('fLeft').textContent='✓';
-    $('fLeftTxt').textContent=live?'Ha llegado a '+dest:'Debería haber llegado';
-    $('fEta').textContent=live&&d.llegada?'A las '+hhmm(new Date(d.llegada)):arrive?'Llegada prevista: '+hhmm(new Date(arrive)):'';
-    pos=l.j;
+    $('fLeft').textContent='✓';$('fLeftTxt').textContent=live?'Ha llegado a '+dest:'Debería haber llegado';
+    $('fEta').textContent=live&&d.llegada?'A las '+hhmm(new Date(d.llegada)):arrive?'Llegada prevista: '+hhmm(new Date(arrive)):'';pos=l.j;
   }else{
     let left=l.j-pos;for(let m=k+1;m<fv.legs.length;m++)left+=fv.legs[m].j-fv.legs[m].i;
     $('fLeft').textContent=left;$('fLeftTxt').textContent=left===1?'parada para llegar':'paradas para llegar';
@@ -981,25 +1128,77 @@ function drawFollow(){
     fme.setLatLng(p);facc.setLatLng(p).setRadius(prec||0);
   }
 }
-// «Avisarme cuando llegue»: notificación push aunque la app esté cerrada
+// Chat del seguidor
+function drawChat(d){
+  const me=store.get('me',''),ms=d.mensajes||[];
+  $('fChatT').textContent='Mensajes con '+(d.nombre||'tu contacto');
+  $('fMsgs').innerHTML=ms.length?msgHtml(ms,m=>m.de==='seguidor'&&me&&m.quien===me):'<div class="muted">Escribe a '+esc(d.nombre||'tu contacto')+'. Le llegará al móvil.</div>';
+  $('fMsgs').scrollTop=1e6;
+}
+async function sendFollow(t){
+  t=(t||'').trim();if(!t||!fv||!fv.live)return;
+  let me=store.get('me','');
+  if(!me){me=$('fMe').value.trim();if(!me){$('fMeWrap').hidden=false;$('fMe').focus();toast('Escribe tu nombre para que sepa quién eres.');return}store.set('me',me);$('fMeWrap').hidden=true}
+  try{await sb('ns360_msg',{c:fv.live.c,quien:me,texto:t});$('fIn').value='';pollFollow()}catch(e){toast('No se pudo enviar. Revisa la conexión.')}
+}
+$('fQuick').innerHTML=QUICK_S.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('fQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)sendFollow(b.dataset.q)});
+$('fSend').addEventListener('click',()=>sendFollow($('fIn').value));
+$('fIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendFollow($('fIn').value)});
+// «Avisarme al llegar y de sus mensajes»
 const b64ToU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 $('fNotify').addEventListener('click',async()=>{
   const st2=$('fNotifyS');st2.hidden=false;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
-    st2.textContent=ios&&!standalone()?'En iPhone los avisos solo funcionan con la app instalada: toca Compartir → Añadir a pantalla de inicio, ábrela desde ahí y vuelve a abrir este enlace.':'Este navegador no permite avisos. Deja esta página abierta y te avisará al llegar.';return}
+    st2.textContent=ios&&!standalone()?'En iPhone los avisos solo funcionan con la app instalada: toca Compartir → Añadir a pantalla de inicio y ábrela desde ahí. El viaje aparecerá en «Viajes compartidos contigo».':'Este navegador no permite avisos. Deja esta página abierta y te avisará al llegar.';return}
   try{
     st2.textContent='Activando…';
     if(await Notification.requestPermission()!=='granted'){st2.textContent='No has dado permiso para las notificaciones.';return}
-    const reg=await navigator.serviceWorker.ready,pub=await sb('ns360_vapid');
-    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(pub)});
-    await sb('ns360_seguir',{id:fv.live.id,sub:sub.toJSON()});
-    $('fNotify').textContent='Te avisaremos cuando llegue ✓';$('fNotify').disabled=true;st2.textContent='Recibirás una notificación aunque cierres la app.';
+    const sub=await pushSub();if(!sub)throw new Error('sin suscripción');
+    await sb('ns360_seguir_c',{c:fv.live.c,sub:sub.toJSON()});
+    $('fNotify').textContent='Te avisaremos ✓';$('fNotify').disabled=true;st2.textContent='Recibirás una notificación cuando llegue y cuando te escriba, aunque cierres la app.';
   }catch(e){st2.textContent='No se pudo activar el aviso. Deja esta página abierta y te avisará al llegar.'}
 });
-$('previewFollow').addEventListener('click',()=>{openFollow(followCode(),st.live?st.live.id:null)});
+$('previewFollow').addEventListener('click',()=>{openFollow(followCode(),st.live&&st.live.codigo?st.live.codigo:null)});
 $('fInstall').addEventListener('click',()=>{$('sharePanel').hidden=false;window.scrollTo(0,0);$('installBtn').click()});
-$('fHome').addEventListener('click',()=>{clearInterval(fT);fv=null;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}if(trip)show('s-trip');else show('s-dest')});
+$('fHome').addEventListener('click',()=>{clearInterval(fT);fv=null;if(fmap){fmap.remove();fmap=null;fme=null;facc=null}show('s-dest');drawHome()});
+
+// Panel «Viajes compartidos contigo»: varios a la vez, con mapa
+let smap=null,sLayer=null,sT=null;const sCache={};
+async function pollShared(){
+  const l=followed();if(!l.length){drawShared();return}
+  await Promise.all(l.map(async x=>{try{const d=await sb('ns360_ver_c',{c:x.c});sCache[x.c]=d||{gone:true}}catch(e){}}));
+  drawShared();
+}
+function drawShared(){
+  let l=followed();
+  l=l.filter(x=>!(sCache[x.c]&&sCache[x.c].gone));store.set('siguiendo',l);
+  $('sharedWrap').hidden=!l.length;if(!l.length)return;
+  const pts=[];
+  $('sharedList').innerHTML=l.map((x,i)=>{
+    const d=sCache[x.c],legs=d&&!d.gone&&parseLegs(d.itinerario);let txt='Cargando…',col='var(--mute)';
+    if(d&&legs){const inf=liveInfo(d,legs);
+      txt=inf.cancel?'Ha cancelado el viaje':inf.done?'Ha llegado a '+inf.dest+(d.llegada?' · '+hhmm(new Date(d.llegada)):''):(inf.left+(inf.left===1?' parada':' paradas')+' para llegar a '+inf.dest+(inf.eta?' · ~'+hhmm(inf.eta):''));
+      col=inf.done?'var(--acc)':'#1E88E5';
+      if(d.lat!=null)pts.push({p:[d.lat,d.lon],n:d.nombre||x.n||'Contacto',done:inf.done});}
+    const unread=d&&d.mensajes?d.mensajes.filter(m=>m.de==='viajero'&&m.id>(x.seen||0)).length:0;
+    return `<div class="row" style="padding-right:6px"><button data-c="${esc(x.c)}" style="flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:0;min-height:44px"><span class="pill" style="background:${col};color:#fff">●</span><span><span class="t">${esc((d&&d.nombre)||x.n||'Contacto')}</span>${unread?`<span class="badge">${unread}</span>`:''}<br><span class="s">${esc(txt)}</span></span></button><button class="chip" data-del="${esc(x.c)}" aria-label="Dejar de seguir">✕</button></div>`;
+  }).join('');
+  $('sharedMap').hidden=!pts.length;
+  if(pts.length)loadLeaflet(()=>{
+    const L=window.L;
+    if(!smap){smap=L.map('sharedMap',{preferCanvas:true,zoomControl:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(smap);sLayer=L.layerGroup().addTo(smap)}
+    sLayer.clearLayers();
+    for(const q of pts)L.circleMarker(q.p,{radius:9,color:'#fff',weight:3,fillColor:q.done?'#D93A2B':'#1E88E5',fillOpacity:1}).addTo(sLayer).bindTooltip(q.n,{permanent:true,direction:'top',offset:[0,-9]});
+    setTimeout(()=>{smap.invalidateSize();pts.length>1?smap.fitBounds(pts.map(q=>q.p),{padding:[40,40],maxZoom:15}):smap.setView(pts[0].p,14)},30);
+  });
+}
+$('sharedList').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');if(del){store.set('siguiendo',followed().filter(x=>x.c!==del.dataset.del));drawShared();return}
+  const b=e.target.closest('[data-c]');if(b)openFollow(null,b.dataset.c);
+});
+function drawHome(){drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION;
@@ -1008,7 +1207,10 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   ROUTES.forEach((r,ri)=>r.d.forEach((dd,di)=>dd.s.forEach((id,pos)=>{(IDX[id]=IDX[id]||[]).push([ri,di,pos])})));
   drawFavs();
   const qp=new URLSearchParams(location.search),sg=qp.get('seguir'),vid=qp.get('v');
-  if(sg||(vid&&/^[0-9a-f-]{36}$/i.test(vid)))openFollow(sg,vid&&/^[0-9a-f-]{36}$/i.test(vid)?vid:null);
+  drawHome();
+  if(sg||okCode(vid))openFollow(sg,okCode(vid)?vid:null);
+  else if(qp.get('mi')){const a=drawActive();if(a)resumeTrip(a)}
+  if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}
   $('upd').textContent=d.updated?new Date(d.updated+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—';
 }).catch(()=>{$('q').placeholder='No se pudieron cargar las paradas'});
 }

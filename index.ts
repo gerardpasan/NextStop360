@@ -1,5 +1,5 @@
-// NextStop360 · avisos Web Push cuando alguien llega a su destino.
-// La llaman la base de datos (al marcar «llegado») y pg_cron cada 5 min, con la cabecera x-ns360 (código guardado en ns360_cfg).
+// NextStop360 · avisos Web Push: llegadas, mensajes, alarmas de respaldo del viajero y retrasos.
+// La llaman la base de datos (al marcar «llegado») y pg_cron cada minuto, con la cabecera x-ns360 (código guardado en ns360_cfg).
 // Las claves VAPID se generan aquí la primera vez y se guardan en ns360_cfg: la privada nunca sale del servidor.
 import { b64u, peticion } from "./webpush.ts";
 
@@ -32,7 +32,7 @@ const permitido = (u: string) => { try { const x = new URL(u); const h = x.hostn
   return x.protocol === "https:" && (h === "fcm.googleapis.com" || h === "updates.push.services.mozilla.com" || h.endsWith(".push.services.mozilla.com")
     || h === "web.push.apple.com" || h.endsWith(".push.apple.com") || h.endsWith(".notify.windows.com")); } catch { return false; } };
 
-type Job = { endpoint: string; p256dh: string; auth: string; title: string; body: string; url: string; tag: string };
+type Job = { endpoint: string; p256dh: string; auth: string; title: string; body: string; url: string; tag: string; tipo?: string };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
     await Promise.all(jobs.map(async (j) => {
       try {
         if (!permitido(j.endpoint)) { muertas.push(j.endpoint); return; }
-        const { url, init } = await peticion(j, { title: j.title, body: j.body, url: j.url, tag: j.tag }, v, SUBJECT, 6 * 3600, "high");
+        const alarma = j.tipo === "alarma";
+        const { url, init } = await peticion(j, { title: j.title, body: j.body, url: j.url, tag: j.tag, tipo: j.tipo || "" }, v, SUBJECT, alarma ? 600 : 6 * 3600, "high");
         const r = await fetch(url, init);
         if (r.status === 404 || r.status === 410) muertas.push(j.endpoint);
         if (r.ok) ok++; else { fallos++; console.log("push", r.status, (await r.text()).slice(0, 200)); }

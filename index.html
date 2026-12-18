@@ -472,7 +472,7 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -733,7 +733,16 @@ let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 addEventListener('appinstalled',()=>{installEvt=null;$('installS').textContent='Instalada. Ábrela desde tu pantalla de inicio.'});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const appShareText=()=>'Te recomiendo NextStop360, una app gratis para moverte en bus, metro y tren por Mallorca: te dice cómo llegar, te avisa con una alarma cuando llega tu parada (también si te quedas dormido) y puedes compartir tu viaje en directo con la familia para que sepan cuándo llegas.'+(APP_URL?'\n\nInstálala aquí: '+APP_URL:'');
+const appShareText=()=>['🚍 *NextStop360* · bus, metro y tren en Mallorca (gratis)','',
+'¿Para qué sirve?',
+'• Te dice la mejor forma de llegar: bus, metro o combinando los dos.',
+'• Te avisa con una alarma cuando llega tu parada, aunque te quedes dormido o vayas distraído.',
+'• Puedes compartir tu viaje en directo: tu familia ve por dónde vas y recibe un aviso al llegar. Ideal para padres e hijos.','',
+'📲 Cómo instalarla (1 minuto, no ocupa espacio):',
+...(APP_URL?['1. Abre este enlace: '+APP_URL]:['1. Abre el enlace de la app']),
+'2. Android (Chrome): pulsa «Instalar» o menú ⋮ → «Añadir a pantalla de inicio».',
+'3. iPhone (Safari): botón Compartir ⬆️ → «Añadir a pantalla de inicio».',
+'4. Ábrela desde el icono y acepta las notificaciones para que suene el aviso.'].join('\n');
 $('shareBtn').addEventListener('click',()=>{$('sharePanel').hidden=!$('sharePanel').hidden;$('skinPanel').hidden=true;
   $('appUrlS').textContent=APP_URL||'El enlace estará disponible cuando la app esté publicada en GitHub Pages';$('shareWa').href=waUrl('',appShareText());
   if(standalone())$('installS').textContent='Ya estás usando la app instalada';});

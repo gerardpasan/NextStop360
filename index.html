@@ -112,11 +112,16 @@ button{cursor:pointer}
       <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
       <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
     </button>
+    <div id="pasteWrap" class="card" style="padding:12px 14px;margin-bottom:14px" hidden>
+      <label class="lbl" for="pasteIn">Pega el enlace o el código del viaje que te han enviado</label>
+      <div class="send"><input id="pasteIn" class="field" autocomplete="off" placeholder="Ej.: …/NextStop360/?v=Ab3xK9p2"><button class="btn" id="pasteGo" style="width:auto">Seguir</button></div>
+    </div>
     <div id="sharedWrap" hidden style="margin-bottom:18px">
       <div class="lbl" style="margin-bottom:8px">Viajes compartidos contigo</div>
       <div id="sharedMap" style="isolation:isolate;height:200px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px;overflow:hidden" hidden aria-label="Mapa de los viajes compartidos contigo"></div>
       <div class="card" id="sharedList"></div>
     </div>
+    <button class="chip" id="pasteBtn" style="margin-bottom:14px">¿Te han compartido un viaje? Ábrelo aquí</button>
     <button class="card" id="quickBtn" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:18px;color:var(--ink)">
       <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span>
       <span style="flex:1"><span style="font-weight:600;display:block">Ya voy en el bus, metro o tren</span><span class="muted">Solo avísame de mi parada</span></span>
@@ -467,7 +472,7 @@ const PLACES = [
   ['Universitat (UIB)',39.6380,2.6465],["Plaça d'Espanya",39.5759,2.6542],['Hospital Son Llàtzer',39.5755,2.7015],
   ['Palau de Congressos',39.5630,2.6635],['Puerto (Estació Marítima)',39.5519,2.6238],["s'Arenal",39.5045,2.7517],['Castell de Bellver',39.5637,2.6197]
 ];
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -764,7 +769,7 @@ const TOUR=[
    l:['<b>✓</b> Te recomendamos la mejor opción: bus, metro o tren','<b>✓</b> Con transbordos si así llegas antes','<b>✓</b> Y te decimos en qué parada bajar']},
   {art:ICON('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6"/>'),
    t:'Que sepan que llegas bien',p:'Al activar el aviso, elige a quién avisar. Les llega por WhatsApp un enlace para seguirte.',
-   l:['<b>✓</b> Ven tu posición en directo y cuánto te falta','<b>✓</b> Reciben una notificación cuando llegas','<b>✓</b> Podéis escribiros, como en Cabify']},
+   l:['<b>✓</b> Ven tu posición en directo y cuánto te falta','<b>✓</b> Reciben una notificación cuando llegas','<b>✓</b> Podéis escribiros durante el viaje']},
   {art:ICON('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
    t:'Dos permisos y listo',p:'Para que todo funcione, cuando te lo pida acepta:',
    l:['<b>1</b> La ubicación, para saber dónde estás','<b>2</b> Las notificaciones, para los avisos y mensajes','<b>3</b> Durante el viaje, deja la pantalla encendida y el volumen alto'],last:true}
@@ -1316,6 +1321,15 @@ $('sharedList').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');if(del){store.set('siguiendo',followed().filter(x=>x.c!==del.dataset.del));drawShared();return}
   const b=e.target.closest('[data-c]');if(b)openFollow(null,b.dataset.c);
 });
+$('pasteBtn').addEventListener('click',()=>{$('pasteWrap').hidden=!$('pasteWrap').hidden;if(!$('pasteWrap').hidden)$('pasteIn').focus()});
+function pasteGo(){
+  const v=$('pasteIn').value.trim();let c=null,sg=null;
+  try{const u=new URL(v);c=u.searchParams.get('v');sg=u.searchParams.get('seguir')}catch(e){c=v}
+  if(okCode(c)){$('pasteIn').value='';$('pasteWrap').hidden=true;openFollow(sg,c)}
+  else if(sg){$('pasteIn').value='';$('pasteWrap').hidden=true;openFollow(sg,null)}
+  else toast('No reconozco ese enlace. Copia el enlace completo del mensaje de WhatsApp.');
+}
+$('pasteGo').addEventListener('click',pasteGo);$('pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')pasteGo()});
 function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
 
 // Inicio

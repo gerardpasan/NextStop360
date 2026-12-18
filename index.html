@@ -512,7 +512,7 @@ function tadCard(t,full){
 }
 const VERSION = 'v1.2.0';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
-const APP_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
+const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
 const SB_URL = 'https://tvfcohlmputcscmqyllw.supabase.co';
 const SB_KEY = 'sb_publishable_QvPHDQ6dEvkTzUUj3Rru7Q_FiFBjKiL';

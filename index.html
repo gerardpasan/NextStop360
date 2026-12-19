@@ -115,6 +115,7 @@ button{cursor:pointer}
     <div id="pasteWrap" class="card" style="padding:12px 14px;margin-bottom:14px" hidden>
       <label class="lbl" for="pasteIn">Pega el enlace o el código del viaje que te han enviado</label>
       <div class="send"><input id="pasteIn" class="field" autocomplete="off" placeholder="Ej.: …/NextStop360/?v=Ab3xK9p2"><button class="btn" id="pasteGo" style="width:auto">Seguir</button></div>
+      <button class="chip" id="pasteClip" style="margin-top:8px" hidden>Pegar el enlace copiado</button>
     </div>
     <div id="sharedWrap" hidden style="margin-bottom:18px">
       <div class="lbl" style="margin-bottom:8px">Viajes compartidos contigo</div>
@@ -322,6 +323,12 @@ button{cursor:pointer}
   </section>
 
   <section id="s-follow" hidden>
+    <div id="inApp" class="note" style="margin-top:8px" hidden>
+      <b id="inAppT">¿Tienes NextStop360 instalada?</b>
+      <div id="inAppTxt" style="margin-top:4px"></div>
+      <div class="chips" style="margin-top:10px"><button class="chip" id="inAppCopy">Copiar enlace</button><button class="chip" id="inAppInst">No la tengo: instalar</button><button class="chip" id="inAppHelp">Que se abran en la app</button></div>
+      <div id="inAppSteps" class="muted" style="font-size:13px;margin-top:8px" hidden></div>
+    </div>
     <div class="lbl" style="margin-top:6px">Siguiendo un viaje</div>
     <h2 style="margin:4px 0 2px;font-size:28px;line-height:1.15" id="fT"></h2>
     <div class="muted" id="fS"></div>
@@ -510,7 +517,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.2.1';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1422,7 +1429,21 @@ function pasteGo(){
   else if(sg){$('pasteIn').value='';$('pasteWrap').hidden=true;openFollow(sg,null)}
   else toast('No reconozco ese enlace. Copia el enlace completo del mensaje de WhatsApp.');
 }
-$('pasteGo').addEventListener('click',pasteGo);$('pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')pasteGo()});
+$('pasteGo').addEventListener('click',pasteGo);
+$('pasteClip').hidden=!(navigator.clipboard&&navigator.clipboard.readText);
+$('pasteClip').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(t){$('pasteIn').value=t.trim();pasteGo()}else toast('No hay nada copiado.')}catch(e){toast('No se pudo pegar. Mantén pulsado el recuadro y elige «Pegar».')}});
+let inLink='';
+function drawInApp(){
+  const ios=isIos();$('inApp').hidden=standalone()||!inLink;if($('inApp').hidden)return;
+  $('inAppTxt').textContent=ios
+    ?'En iPhone los enlaces de WhatsApp siempre se abren en Safari. Para verlo en tu app: pulsa «Copiar enlace», abre NextStop360 desde su icono, toca «¿Te han compartido un viaje? Ábrelo aquí» y luego «Pegar el enlace copiado».'
+    :'Ya lo hemos guardado: abre NextStop360 desde su icono y lo verás en «Viajes compartidos contigo». Si no aparece, pulsa «Copiar enlace» y pégalo en la app.';
+  $('inAppHelp').hidden=ios;$('inAppSteps').hidden=true;
+}
+$('inAppCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(inLink);toast('Enlace copiado. Ahora abre NextStop360 desde su icono.')}catch(e){prompt('Copia este enlace:',inLink)}});
+$('inAppInst').addEventListener('click',()=>openGuide());
+$('inAppHelp').addEventListener('click',()=>{const el=$('inAppSteps');el.hidden=!el.hidden;
+  el.innerHTML='Para que los enlaces se abran siempre en la app (Android):<br>1. Abre los <b>Ajustes</b> del móvil → <b>Aplicaciones</b> → <b>NextStop360</b>.<br>2. Entra en <b>Abrir de forma predeterminada</b> (o «Abrir enlaces compatibles»).<br>3. Actívalo y marca <b>'+esc(location.hostname)+'</b>.<br>Si instalaste la app antes del 19 de diciembre de 2026 (desde gerardpasan.github.io), desinstálala y vuelve a instalarla desde '+esc(location.hostname)+'.'});$('pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')pasteGo()});
 function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
 
 // Inicio
@@ -1433,7 +1454,7 @@ fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   drawFavs();
   const qp=new URLSearchParams(location.search),sg=qp.get('seguir'),vid=qp.get('v');
   drawHome();
-  if(sg||okCode(vid))openFollow(sg,okCode(vid)?vid:null);
+  if(sg||okCode(vid)){inLink=location.href;openFollow(sg,okCode(vid)?vid:null);drawInApp()}
   else if(qp.get('mi')){const a=drawActive();if(a)resumeTrip(a)}
   else if(!store.get('tour',0))openTour();
   if(location.search)try{history.replaceState(null,'',location.pathname)}catch(e){}

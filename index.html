@@ -196,6 +196,12 @@ button{cursor:pointer}
   .opt.best{border:2px solid var(--acc)}
   .oh{display:flex;align-items:center;gap:10px}
   .oh .tot{margin-left:auto;white-space:nowrap;font:700 20px "Space Grotesk",sans-serif}
+  .bsw{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+  .bsw-t{display:flex;align-items:center;gap:10px;flex:1}
+  .bsw-k{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .2s}
+  .bsw-k::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .bsw[aria-checked=true] .bsw-k{background:#2E9E5B}
+  .bsw[aria-checked=true] .bsw-k::after{transform:translateX(18px)}
   .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
   .steps{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
   .steps li{padding:2px 0}
@@ -206,6 +212,7 @@ button{cursor:pointer}
     <div class="muted">Destino</div>
     <h2 id="planTitle" style="margin:0 0 6px;font-size:26px;line-height:1.15"></h2>
     <div class="muted" id="planFrom"></div>
+    <button class="bsw" id="bikeTog" role="switch" aria-checked="true" hidden><span class="bsw-t"><span class="pill" style="background:#2E9E5B;color:#fff">Bici</span>Incluir BiciPalma en las rutas</span><span class="bsw-k" aria-hidden="true"></span></button>
     <div class="note" id="needOrig" style="margin-top:14px" hidden>
       <div style="font-weight:600">¿Desde dónde sales?</div>
       <div style="margin:4px 0 10px">No tenemos acceso a tu ubicación. Elige el punto de partida en el mapa.</div>
@@ -214,7 +221,6 @@ button{cursor:pointer}
     <div id="tadBox"></div>
     <div id="opts"></div>
     <div id="bikeBox"></div>
-    <button class="chip" id="bikeTog" style="margin-top:12px" aria-pressed="true" hidden>Proponer BiciPalma</button>
     <div class="note" id="noOpts" style="margin-top:14px" hidden></div>
   </section>
 
@@ -520,7 +526,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.3.1';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -717,7 +723,7 @@ function options(bike){
   return [...D1.slice(0,4),...X2.slice(0,3)].sort((a,b)=>a.total-b.total).slice(0,6);
 }
 function openTad(t,zona){
-  st.tad=t;$('q').value='';$('results').hidden=true;$('planTitle').textContent=zona;$('planFrom').textContent='';
+  st.tad=t;$('bikeTog').hidden=true;$('q').value='';$('results').hidden=true;$('planTitle').textContent=zona;$('planFrom').textContent='';
   $('opts').innerHTML='';$('noOpts').hidden=true;$('needOrig').hidden=true;
   $('tadBox').innerHTML=tadCard(t,true)+(t.e.some(id=>S[id])?'':'<div class="muted" style="margin-top:10px">Aún no sabemos dónde enlaza esta línea con el resto de la red.</div>');
   show('s-plan');scrollTo(0,0);
@@ -729,7 +735,7 @@ function setDest(name,lat,lon,stop,keepTad){
   $('planTitle').textContent=name;show('s-plan');plan();
 }
 function plan(){
-  $('bikeBox').innerHTML='';$('opts').after($('bikeBox'));$('opts').innerHTML='';$('noOpts').hidden=true;$('needOrig').hidden=true;
+  $('bikeBox').innerHTML='';$('opts').after($('bikeBox'));$('opts').innerHTML='';$('bikeTog').hidden=true;$('noOpts').hidden=true;$('needOrig').hidden=true;
   if(!st.origin){
     $('planFrom').textContent='Buscando tu ubicación…';
     getLoc(plan,()=>{$('planFrom').textContent='';$('needOrig').hidden=false});
@@ -751,7 +757,7 @@ function plan(){
     }
   }
   st.ops=ops;
-  $('bikeTog').hidden=false;$('bikeTog').setAttribute('aria-pressed',biciOn());
+  $('bikeTog').hidden=false;$('bikeTog').setAttribute('aria-checked',biciOn());
   if(!ops.length){$('noOpts').hidden=false;$('noOpts').textContent='No encontramos ningún trayecto, ni directo ni con un transbordo, con paradas a menos de '+fmtM(WALK)+' a pie del origen y del destino. Prueba a elegir un punto de partida o de llegada más cerca de una parada.';return}
   const bestT=base.length?base[0].total:Infinity;
   $('opts').innerHTML='<div class="lbl" style="margin-top:16px">'+(ops.length>1?'Mejor opción y alternativas':'Mejor opción')+'</div>'+ops.map((x,k)=>{
@@ -785,7 +791,7 @@ function legInfo(legs){return legs.map(l=>{const r=ROUTES[l.ri],dd=r.d[l.di],c=c
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const x=st.ops[+b.dataset.k];
   if(x.bikeOnly){b.after($('bikeBox'));openBikeOnly(x);return}
   st.noGps=!(st.origin&&st.origin.gps);st.bike={v1:x.v1||null,v2:x.v2||null};pickOpt(x)});
-$('bikeTog').addEventListener('click',()=>{store.set('bici',biciOn()?0:1);plan()});
+$('bikeTog').addEventListener('click',()=>{store.set('bici',biciOn()?0:1);$('bikeTog').setAttribute('aria-checked',biciOn());toast(biciOn()?'Incluiremos BiciPalma en las rutas.':'No propondremos BiciPalma.');plan()});
 function openBikeOnly(x){
   const g=(a,b)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=`;
   $('bikeBox').innerHTML=`<div class="note" style="margin-top:12px"><b>En BiciPalma hasta ${esc(st.dest.name)}</b>

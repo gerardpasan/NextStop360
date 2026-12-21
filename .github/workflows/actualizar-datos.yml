@@ -2,11 +2,16 @@ name: Actualizar datos de transporte
 
 # Cada lunes a las 05:17 (hora de Mallorca en invierno) descarga los datos
 # oficiales de EMT Palma y TIB, regenera data.json y lo guarda si ha cambiado.
+# También actualiza bici.json: carriles bici (OpenStreetMap) y estaciones de BiciPalma.
 # También se puede lanzar a mano desde la pestaña Actions > "Run workflow".
 on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
+  # Al cambiar los scripts de datos se vuelve a generar todo
+  push:
+    branches: [main]
+    paths: [prep.py, prep_bici.py, .github/workflows/actualizar-datos.yml]
 
 permissions:
   contents: write
@@ -32,11 +37,15 @@ jobs:
       - name: Generar data.json
         run: python3 prep.py --emt tmp/emt --tib tmp/tib --out data.json
 
+      - name: Carriles bici (OpenStreetMap) y estaciones de BiciPalma
+        run: python3 prep_bici.py --out bici.json
+        continue-on-error: true
+
       - name: Guardar si hay cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
+          git add data.json bici.json
           if git diff --cached --quiet; then
             echo "Los datos no han cambiado."
           else

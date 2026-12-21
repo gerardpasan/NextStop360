@@ -1,8 +1,8 @@
 // Service worker de NextStop360: permite instalar la app y usarla sin conexión.
 // Cambia CACHE en cada versión para que los móviles descarguen los archivos nuevos.
-const CACHE = 'nextstop360-v1.2.1';
+const CACHE = 'nextstop360-v1.3.0';
 const FILES = [
-  './', 'index.html', 'data.json', 'manifest.webmanifest',
+  './', 'index.html', 'data.json', 'bici.json', 'manifest.webmanifest',
   'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'leaflet.js', 'leaflet.css'
 ];

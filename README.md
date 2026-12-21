@@ -1,5 +1,9 @@
 # NextStop360 by GpM1978
 
+**NextStop360** forma parte de **[Appsis360](https://appsis360.com)**, el catálogo de apps de Gerard Pasan Mora.
+
+Usar la app: [nextstop360.appsis360.com](https://nextstop360.appsis360.com) · Ficha y capturas: [appsis360.com/apps/nextstop360/](https://appsis360.com/apps/nextstop360/) · Manual: [appsis360.com/apps/nextstop360/manual/](https://appsis360.com/apps/nextstop360/manual/)
+
 App web que avisa con una alarma cuando llegas a tu parada de autobús, metro o tren en Mallorca.
 
 ## Archivos

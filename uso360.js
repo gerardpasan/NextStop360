@@ -30,6 +30,24 @@
       sumar(tipo).then(function (ok) { if (!ok) ls.removeItem(pre + tipo); });
     };
 
+    // Gesto: 5 toques seguidos sobre el número de versión activan o desactivan el contador en este dispositivo
+    var toques = [];
+    document.addEventListener('pointerup', function (e) {
+      try {
+        var x = e.target;
+        var esVer = function (el) { var s = el && el.textContent || ''; return s.length <= 220 && /\bv\d+|v\d+\.\d+/.test(s); };
+        var cerca = function (dy) { return esVer(document.elementFromPoint(e.clientX, e.clientY + dy)); };
+        if (!x || (x.closest && x.closest('a,button,input,textarea,select')) || !(esVer(x) || cerca(-14) || cerca(14))) { toques = []; return; }
+        var t = Date.now();
+        toques = toques.filter(function (z) { return t - z < 4000; }); toques.push(t);
+        if (toques.length < 5) return;
+        toques = [];
+        var off = !ls.getItem('uso360:nocontar');
+        if (off) ls.setItem('uso360:nocontar', '1'); else ls.removeItem('uso360:nocontar');
+        setTimeout(function () { alert(off ? 'Este dispositivo ya no cuenta en las estadísticas de uso.' : 'Este dispositivo vuelve a contar en las estadísticas de uso.'); }, 50);
+      } catch (err) { /* nada */ }
+    }, true);
+
     var d = new Date();
     var hoy = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     var instalada = navigator.standalone === true ||

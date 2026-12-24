@@ -30,6 +30,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.4" defer></script>
 </head>
 <body>
 <style>
@@ -529,8 +530,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.3', VDATE = '24/12/2026';
-const NOVEDADES = 'Manual completo y aviso cuando la app se actualiza.';
+const VERSION = 'v1.3.4', VDATE = '24/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1575,7 +1575,6 @@ function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollS
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
-{const prev=store.get('ver',null);store.set('ver',VERSION);if(prev&&prev!==VERSION)setTimeout(()=>toast('NextStop360 se ha actualizado a '+VERSION+'. '+NOVEDADES,7000),1200)}
 $('footTour').addEventListener('click',()=>openTour());$('footInst').addEventListener('click',()=>openGuide());
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;

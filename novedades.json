@@ -1,0 +1,53 @@
+[
+ {
+  "version": "v1.3.4",
+  "fecha": "24/12/2026",
+  "titulo": "Avisos de actualización y novedades",
+  "cambios": [
+   "Al entrar después de una actualización, la app te dice que se ha actualizado y puedes ver qué ha cambiado con «Ver novedades».",
+   "Si sale una versión nueva mientras la usas, te avisa sin cortar lo que estés haciendo y actualizas cuando quieras."
+  ]
+ },
+ {
+  "version": "v1.3.3",
+  "fecha": "24/12/2026",
+  "titulo": "Manual completo",
+  "cambios": [
+   "Manual con instalar, bus a demanda, pantalla apagada y actualizaciones."
+  ]
+ },
+ {
+  "version": "v1.3.2",
+  "fecha": "24/12/2026",
+  "titulo": "BiciPalma en mensajes y manual",
+  "cambios": [
+   "Textos de invitación, recorrido y manual con la bici.",
+   "El mensaje del viaje avisa si el último tramo es en BiciPalma.",
+   "Pie con fecha, Recorrido e Instalar."
+  ]
+ },
+ {
+  "version": "v1.3.1",
+  "fecha": "21/12/2026",
+  "titulo": "Interruptor de BiciPalma",
+  "cambios": [
+   "Interruptor «Incluir BiciPalma en las rutas» encima del planificador."
+  ]
+ },
+ {
+  "version": "v1.3.0",
+  "fecha": "21/12/2026",
+  "titulo": "BiciPalma en el planificador",
+  "cambios": [
+   "Rutas con bici más bus o metro, o todo en bici, con bicis libres en directo y tiempo estimado según los carriles bici."
+  ]
+ },
+ {
+  "version": "v1.2.1",
+  "fecha": "19/12/2026",
+  "titulo": "Viajes compartidos",
+  "cambios": [
+   "Ayuda para abrir en la app instalada los viajes que te comparten."
+  ]
+ }
+]

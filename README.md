@@ -68,6 +68,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.3.4 (24/12/2026):** aviso común de las apps 360 al entrar tras una actualización, con «Ver novedades» (`novedades.json`), y aviso de versión nueva sin recargar.
 - **v1.3.3 (24/12/2026):** aviso de versión nueva al abrir la app después de una actualización; manual con instalar, bus a demanda, pantalla apagada y actualizaciones.
 - **v1.3.2 (24/12/2026):** textos de invitación, recorrido y manual con la bici; el mensaje del viaje avisa si el último tramo es en BiciPalma; pie con fecha, Recorrido e Instalar.
 - **v1.3.1 (21/12/2026):** interruptor «Incluir BiciPalma en las rutas» arriba del planificador.

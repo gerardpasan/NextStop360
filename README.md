@@ -4,7 +4,7 @@
 
 Usar la app: [nextstop360.appsis360.com](https://nextstop360.appsis360.com) · Ficha y capturas: [appsis360.com/apps/nextstop360/](https://appsis360.com/apps/nextstop360/) · Manual: [appsis360.com/apps/nextstop360/manual/](https://appsis360.com/apps/nextstop360/manual/)
 
-App web que avisa con una alarma cuando llegas a tu parada de autobús, metro o tren en Mallorca.
+App web que te dice cómo llegar en autobús, metro, tren o BiciPalma por Mallorca, combinándolos si así llegas antes, y te avisa con una alarma cuando llegas a tu parada.
 
 ## Archivos
 
@@ -46,7 +46,7 @@ Va dentro del proyecto **GpMTracker** de Supabase, con tablas y funciones propia
 - **Enlace corto:** `…/NextStop360/?v=Ab3xK9p2` (código de 8 caracteres). Quien lo abre ve la posición real cada 10 s, un enlace para abrirla en Google Maps y el chat. Si no hay servidor, la app usa `?seguir=<código largo>`, que estima la posición con el horario.
 - **Viajes compartidos contigo:** cada viaje que abres se guarda en tu móvil durante 24 h. En la pantalla de inicio aparecen todos con su estado y un mapa con todos a la vez.
 - **Chat:** quien viaja y quien le sigue pueden escribirse, con mensajes rápidos («¿Ya has llegado?», «Voy con retraso»…) o texto libre. Si han activado los avisos, a cada uno le llega una notificación con el mensaje del otro.
-- **Bici (BiciPalma):** el planificador propone ir en BiciPalma hasta la parada (o desde la parada hasta el destino) cuando ahorra al menos 3 minutos, y hacer todo el trayecto en bici si es como mucho 5 minutos más lento que la mejor opción. Solo usa estaciones con bicis libres (al salir) y anclajes libres (al llegar), consultados en directo en CityBikes (`api.citybik.es`). El tiempo en bici es una estimación: distancia en línea recta × 1,3, a 16 km/h por carril bici y 12 km/h el resto, más 2 minutos para coger y dejar la bici. Los carriles bici salen de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y se guardan en `bici.json` con `prep_bici.py`, que se ejecuta en la actualización semanal. Se puede desactivar con el botón «Proponer BiciPalma».
+- **Bici (BiciPalma):** el planificador propone ir en BiciPalma hasta la parada (o desde la parada hasta el destino) cuando ahorra al menos 3 minutos, y hacer todo el trayecto en bici si es como mucho 5 minutos más lento que la mejor opción. Solo usa estaciones con bicis libres (al salir) y anclajes libres (al llegar), consultados en directo en CityBikes (`api.citybik.es`). El tiempo en bici es una estimación: distancia en línea recta × 1,3, a 16 km/h por carril bici y 12 km/h el resto, más 2 minutos para coger y dejar la bici. Los carriles bici salen de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y se guardan en `bici.json` con `prep_bici.py`, que se ejecuta en la actualización semanal. Se puede desactivar con el interruptor «Incluir BiciPalma en las rutas», arriba del planificador.
 - **Bus a demanda (TAD) de la EMT:** las 7 líneas TAD (TaD1, TaD2, TaD7, TaD8, TaD28, TaD29 y TaD31B) están en la lista «Bus a demanda de la EMT» de la pantalla de inicio y aparecen al buscar sus zonas (Son Gual, Puntiró, Torre de n'Hug, Son Llinàs…). Muestran si hoy hay servicio, el horario, que hay que reservar y la parada donde enlazan con la red, para planificar hasta allí. La EMT no publica sus paradas, así que no hay aviso de parada en el tramo TAD. Los horarios están en la constante `TAD` de index.html; si cambian, se editan ahí.
 - **Con la pantalla apagada:** una web no puede seguir usando el GPS ni hacer sonar una alarma con el móvil bloqueado. Por eso, al activar un aviso, la app programa en el servidor dos notificaciones de respaldo según el horario: «Prepárate para bajar» y «¡Bájate ya!». Llegan aunque el móvil esté bloqueado. A los padres, si el móvil deja de enviar la posición, se les muestra dónde debería ir según el horario y se les avisa si no ha llegado 5 minutos después de la hora prevista.
 - **Viaje en curso e historial:** el viaje activo se guarda en el móvil. Si cierras o recargas la app, aparece «Tienes un viaje en curso» para volver a él. Tus viajes de los últimos 30 días quedan en «Tus viajes recientes» (solo en tu móvil).
@@ -65,3 +65,16 @@ Va dentro del proyecto **GpMTracker** de Supabase, con tablas y funciones propia
 ## Datos
 
 EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
+
+## Historial de versiones
+
+- **v1.3.2 (24/12/2026):** textos de invitación, recorrido y manual con la bici; el mensaje del viaje avisa si el último tramo es en BiciPalma; pie con fecha, Recorrido e Instalar.
+- **v1.3.1 (21/12/2026):** interruptor «Incluir BiciPalma en las rutas» arriba del planificador.
+- **v1.3.0 (21/12/2026):** BiciPalma en el planificador (bici + bus/metro y todo en bici) con bicis libres en directo y tiempo estimado según los carriles bici.
+- **v1.2.1 (19/12/2026):** ayuda para abrir en la app instalada los viajes que te comparten.
+- **v1.2.0 (18/12/2026):** bus a demanda (TAD) de la EMT.
+- **v1.1.1 (18/12/2026):** mensaje para compartir la app con para qué sirve y cómo instalarla.
+- **v1.1.0 (18/12/2026):** avisos de respaldo con la pantalla bloqueada y aviso a la familia si hay retraso.
+- **v1.0.0 (18/12/2026):** recorrido de bienvenida y guía para instalar.
+- **v0.9.0 (18/12/2026):** enlace corto, viajes compartidos contigo, chat, historial y viaje en curso.
+- **v0.8.0 (17/12/2026):** seguimiento en directo y avisos push.

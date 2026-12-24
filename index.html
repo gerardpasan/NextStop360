@@ -529,7 +529,8 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.2', VDATE = '24/12/2026';
+const VERSION = 'v1.3.3', VDATE = '24/12/2026';
+const NOVEDADES = 'Manual completo y aviso cuando la app se actualiza.';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -901,7 +902,7 @@ $('back3').addEventListener('click',()=>show('s-dest'));
 
 // Aviso rápido en pantalla
 let toastT=null;
-function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},3500)}
+function toast(t,ms){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},ms||3500)}
 async function shareText(text,title){
   try{if(navigator.share){await navigator.share({title:title||'NextStop360',text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Copiado. Pégalo en la app que quieras.')}catch(e){toast('No se pudo compartir desde aquí.')}
@@ -1574,6 +1575,7 @@ function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollS
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
+{const prev=store.get('ver',null);store.set('ver',VERSION);if(prev&&prev!==VERSION)setTimeout(()=>toast('NextStop360 se ha actualizado a '+VERSION+'. '+NOVEDADES,7000),1200)}
 $('footTour').addEventListener('click',()=>openTour());$('footInst').addEventListener('click',()=>openGuide());
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;

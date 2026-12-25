@@ -1,5 +1,14 @@
 [
  {
+  "version": "v1.3.5",
+  "fecha": "25/12/2026",
+  "titulo": "Tu privacidad, a la vista",
+  "cambios": [
+   "Nuevo enlace «Privacidad» en el pie: explica en pocas líneas qué guarda la app y nuestro compromiso.",
+   "Tus datos solo se usan para que la app funcione: no se venden, no se ceden, no se usan para publicidad y nunca te contactaremos por usar la app."
+  ]
+ },
+ {
   "version": "v1.3.4",
   "fecha": "24/12/2026",
   "titulo": "Avisos de actualización y novedades",

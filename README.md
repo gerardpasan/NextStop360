@@ -70,6 +70,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.4.1 (27/12/2026):** se retira «Letra grande»; pie más corto.
 - **v1.4.0 (27/12/2026):** el botón atrás cierra ventanas y avisa antes de salir (`atras360.js`); «Letra grande» en el pie (`colores360.js`).
 - **v1.3.9 (26/12/2026):** saludo por momentos del día (madrugada, mañana, tarde, noche) y dibujo de la portada con el cielo (sol, atardecer, luna) y el tiempo actual de Open-Meteo (nubes, lluvia, tormenta, niebla, nieve y temperatura).
 - **v1.3.8 (26/12/2026):** la cabecera de cada opción salta de línea en vez de solaparse; el saludo de la portada ya no usa el nombre de compartir.

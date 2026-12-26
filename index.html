@@ -2,7 +2,7 @@
 <html lang="es" data-skin="nube">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:; connect-src 'self' https://tvfcohlmputcscmqyllw.supabase.co https://api.citybik.es https://photon.komoot.io https://nominatim.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:; connect-src 'self' https://tvfcohlmputcscmqyllw.supabase.co https://api.citybik.es https://photon.komoot.io https://nominatim.openstreetmap.org https://api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NextStop360 · Transporte público y BiciPalma en Mallorca con alarma de parada</title>
 <meta name="description" content="Te dice cómo llegar en metro, tren, autobús o BiciPalma por Mallorca, combinándolos si así llegas antes, y te avisa con una alarma cuando llegas a tu…">
@@ -40,8 +40,8 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.8" defer></script>
-<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación." defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.9" defer></script>
+<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km)." defer></script>
 </head>
 <body>
 <style>
@@ -114,18 +114,20 @@ button{cursor:pointer}
       <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
       <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
     </button>
-    <div class="hero">
+    <div class="hero" id="hero">
       <div class="hero-top">
         <div style="min-width:0">
-          <div class="hello" id="hello">¡Hola!</div>
+          <div class="hello"><span id="hello">¡Hola!</span><span class="sr" id="wxTxt"></span></div>
           <h1 class="hero-t">¿Dónde vamos hoy?</h1>
           <p class="hero-s" id="heroSub">Tú pones el destino; nosotros vigilamos la parada.</p>
         </div>
         <svg class="hero-art" viewBox="0 0 120 96" aria-hidden="true">
+          <g id="sky"></g>
           <path d="M8 84 C 30 60, 52 92, 74 66 S 104 40, 108 22" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>
           <g transform="translate(14 46)"><rect width="46" height="30" rx="9" fill="var(--acc)"/><rect x="6" y="6" width="14" height="10" rx="3" fill="var(--on)" opacity=".9"/><rect x="24" y="6" width="16" height="10" rx="3" fill="var(--on)" opacity=".9"/><circle cx="12" cy="30" r="5" fill="var(--ink)"/><circle cx="34" cy="30" r="5" fill="var(--ink)"/><rect x="18" y="20" width="10" height="2.5" rx="1.2" fill="var(--on)" opacity=".7"/></g>
           <g transform="translate(66 62)" fill="none" stroke="#2E9E5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="6"/><circle cx="30" cy="16" r="6"/><path d="M6 16 L13 4 H24 L30 16 M13 4 L18 16 H6 M20 0 H26"/></g>
           <g transform="translate(94 2)"><path d="M12 30 C12 30 2 19 2 12 a10 10 0 0 1 20 0 C22 19 12 30 12 30 Z" fill="#ffcc00" stroke="var(--ink)" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" fill="var(--ink)"/></g>
+          <g id="wx"></g>
         </svg>
       </div>
     <label class="sr" for="q">Destino</label>
@@ -238,7 +240,20 @@ button{cursor:pointer}
   .hello{font-weight:700;color:var(--acc);font-size:15px}
   .hero-t{font-size:32px;line-height:1.08;margin:4px 0 6px}
   .hero-s{margin:0 0 14px;color:var(--mute);min-height:2.6em}
-  .hero-art{flex:none;width:104px;height:auto;margin:-4px -4px 0 0}
+  .hero-art{flex:none;width:112px;height:auto;margin:-6px -6px 0 0;overflow:visible}
+  .hero[data-t=noche],.hero[data-t=madrugada]{background:linear-gradient(160deg,color-mix(in srgb,#24346e 24%,var(--soft)) 0%,var(--card) 85%)}
+  .hero[data-t=atardecer]{background:linear-gradient(160deg,color-mix(in srgb,#ff9a3c 22%,var(--soft)) 0%,var(--card) 85%)}
+  @keyframes wxspin{to{transform:rotate(360deg)}}
+  @keyframes wxdrop{0%{transform:translateY(-3px);opacity:0}25%{opacity:1}100%{transform:translateY(11px);opacity:0}}
+  @keyframes wxtw{50%{opacity:.2}}
+  @keyframes wxflash{0%,86%,100%{opacity:0}88%,93%{opacity:1}}
+  @keyframes wxdrift{50%{transform:translateX(3px)}}
+  .wx-spin{transform-origin:24px 20px;animation:wxspin 30s linear infinite}
+  .wx-drop{animation:wxdrop 1.1s linear infinite}
+  .wx-tw{animation:wxtw 2.6s ease-in-out infinite}
+  .wx-bolt{animation:wxflash 4.5s infinite}
+  .wx-cloud{animation:wxdrift 7s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.hero-art *{animation:none!important}}
   .hero .orig{background:var(--card)}
   .tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-bottom:16px;color:var(--ink);border:2px solid var(--acc);border-radius:20px}
   .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
@@ -565,7 +580,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.8', VDATE = '26/12/2026';
+const VERSION = 'v1.3.9', VDATE = '26/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1658,11 +1673,66 @@ function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollS
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
-function drawHello(){const h=new Date().getHours();
-  $('hello').textContent=h>=6&&h<13?'¡Buenos días!':h>=13&&h<21?'¡Buenas tardes!':'¡Buenas noches!';
-  const F=['Tú pones el destino; nosotros vigilamos la parada.','Puedes echar una cabezadita: te despertamos al llegar.','Bus, metro, tren o bici: buscamos la combinación más rápida.','Mira por la ventana tranquilo, que la parada la contamos nosotros.','Hoy no te pasas de parada. Palabra.','Dinos a dónde y te decimos cómo, y cuándo bajar.'];
-  $('heroSub').textContent=F[Math.floor(Math.random()*F.length)];}
-drawHello();
+// Portada: saludo según el momento del día y dibujo con el cielo y el tiempo (Open-Meteo, posición aproximada)
+let WX=store.get('wx',null);
+const WXK=c=>c===0||c===1?'clear':c===2?'partly':c===3?'cloudy':c===45||c===48?'fog':c>=51&&c<=57?'drizzle':(c>=61&&c<=67)||(c>=80&&c<=82)?'rain':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'partly';
+const WXL={clear:'despejado',partly:'nubes y claros',cloudy:'nublado',fog:'niebla',drizzle:'llovizna',rain:'lluvia',snow:'nieve',storm:'tormenta'};
+const HELLO={madrugada:['¡Buena madrugada!',['¿Vuelta a casa o madrugón? Te avisamos igual.','A estas horas cuesta tener los ojos abiertos: la parada la vigilamos nosotros.','Búhos y primeros buses: dinos a dónde vas.']],
+  manana:['¡Buenos días!',['¿Café en mano? Dinos a dónde y del resto nos encargamos.','Tú pones el destino; nosotros vigilamos la parada.','Hoy no te pasas de parada. Palabra.']],
+  tarde:['¡Buenas tardes!',['Bus, metro, tren o bici: buscamos la combinación más rápida.','Mira por la ventana tranquilo, que la parada la contamos nosotros.','¿Siesta en el bus? Te despertamos al llegar.']],
+  noche:['¡Buenas noches!',['Vuelta a casa sin pasarte de parada.','Puedes echar una cabezadita: te despertamos al llegar.','Avisa a casa de que vas de camino con un toque.']]};
+const WXSUB={rain:'Hoy llueve: mejor bus o metro que bici.',drizzle:'Cae alguna gota: lleva paraguas a la parada.',storm:'Hay tormenta: espera el bus a cubierto.',snow:'¡Nieve en Mallorca! Ve con calma.',fog:'Hay niebla: mira bien tu parada… o deja que te avisemos.',clear:'Hace buen día: ¿y si un tramo lo haces en BiciPalma?'};
+function cloud(x,y,k,dark){return `<g class="wx-cloud" transform="translate(${x} ${y}) scale(${k})"><path d="M8 22 a8 8 0 0 1 1-16 a10 10 0 0 1 19-2 a8 8 0 0 1 8 10 a6 6 0 0 1-2 8 Z" fill="${dark?'#6b7488':'var(--card)'}" stroke="${dark?'#4a5263':'var(--mute)'}" stroke-width="1.4" stroke-linejoin="round"/></g>`}
+function skyArt(kind){
+  if(kind==='noche'){const st=[[6,6],[44,4],[54,22],[4,30],[36,30]].map(([x,y],i)=>`<path class="wx-tw" style="animation-delay:${i*.5}s" d="M${x} ${y-3} L${x+1} ${y-1} L${x+3} ${y} L${x+1} ${y+1} L${x} ${y+3} L${x-1} ${y+1} L${x-3} ${y} L${x-1} ${y-1} Z" fill="#ffe9a8"/>`).join('');
+    return st+'<path d="M30 6 a14 14 0 1 0 13 20 a11 11 0 1 1 -13 -20 Z" fill="#f6e7a6" stroke="#d9c26b" stroke-width="1"/>'}
+  const col=kind==='atardecer'?'#ff9a3c':'#ffcc00',rays=[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,x1=24+Math.cos(a)*14,y1=20+Math.sin(a)*14,x2=24+Math.cos(a)*19,y2=20+Math.sin(a)*19;return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}).join('');
+  return `<g class="wx-spin" stroke="${col}" stroke-width="3" stroke-linecap="round">${rays}</g><circle cx="24" cy="20" r="10" fill="${col}"/>`;
+}
+function wxArt(k){
+  const drops=(n,col)=>[...Array(n)].map((_,i)=>`<line class="wx-drop" style="animation-delay:${(i*.27).toFixed(2)}s" x1="${14+i*7}" y1="34" x2="${12+i*7}" y2="39" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`).join('');
+  if(k==='clear')return '';
+  if(k==='partly')return cloud(20,14,0.9,false);
+  if(k==='cloudy')return cloud(6,10,1,false)+cloud(26,16,0.85,false);
+  if(k==='fog')return [22,28,34].map((y,i)=>`<line x1="${4+i*4}" y1="${y}" x2="${46-i*3}" y2="${y}" stroke="var(--mute)" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`).join('');
+  if(k==='drizzle')return cloud(8,8,1,false)+drops(3,'#4a90e2');
+  if(k==='rain')return cloud(8,8,1,true)+drops(5,'#4a90e2');
+  if(k==='snow')return cloud(8,8,1,false)+[...Array(5)].map((_,i)=>`<circle class="wx-drop" style="animation-delay:${(i*.4).toFixed(1)}s;animation-duration:2.2s" cx="${14+i*7}" cy="36" r="1.8" fill="#dce7f5" stroke="#9fb3cc" stroke-width=".6"/>`).join('');
+  if(k==='storm')return cloud(8,8,1,true)+drops(4,'#4a90e2')+'<path class="wx-bolt" d="M28 30 L22 40 H27 L24 48 L33 36 H28 L31 30 Z" fill="#ffcc00" stroke="#b38f00" stroke-width=".8"/>';
+  return '';
+}
+function drawHero(at){
+  const now=at||new Date(),h=now.getHours()+now.getMinutes()/60;
+  const per=h<6?'madrugada':h<13?'manana':h<20.5?'tarde':'noche';
+  // cielo: con la salida y la puesta de sol reales si las tenemos; si no, una aproximación
+  const doy=(now-new Date(now.getFullYear(),0,0))/864e5,cy=Math.cos(2*Math.PI*(doy-172)/365);
+  let rise=7.35-0.95*cy,set=19.4+1.95*cy;   // Palma, hora peninsular: ~6:25 y 21:20 en junio, ~8:20 y 17:30 en diciembre
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,fresh=WX&&Date.now()-WX.t<3*3600000;
+  if(fresh&&WX.rise&&String(WX.rise).slice(0,10)===today){const r=new Date(WX.rise),s2=new Date(WX.set);if(!isNaN(r)&&!isNaN(s2)){rise=r.getHours()+r.getMinutes()/60;set=s2.getHours()+s2.getMinutes()/60}}
+  const sky=h<rise-0.3||h>set+0.5?'noche':h>set-0.75?'atardecer':'dia';
+  $('hero').dataset.t=sky==='dia'?per:sky;
+  $('sky').innerHTML=skyArt(sky==='noche'?'noche':sky);
+  const k=fresh?WXK(WX.code):'clear';
+  $('wx').innerHTML=fresh?wxArt(k)+(WX.temp!=null?`<text x="52" y="26" font-size="14" font-weight="700" fill="var(--ink)" font-family="system-ui,sans-serif">${WX.temp}°</text>`:''):'';
+  $('hello').textContent=HELLO[per][0];
+  $('wxTxt').textContent=fresh?` Ahora ${WX.temp!=null?WX.temp+' grados, ':''}${WXL[k]}.`:'';
+  const subs=HELLO[per][1];let sub=subs[Math.floor(Math.random()*subs.length)];
+  if(fresh&&WXSUB[k]&&(k!=='clear'||(sky==='dia'&&Math.random()<0.35)))sub=WXSUB[k];
+  $('heroSub').textContent=sub;
+}
+async function loadWx(force){
+  if(!force&&WX&&Date.now()-WX.t<30*60000)return;
+  const o=st.origin&&st.origin.gps?st.origin:{lat:39.57,lon:2.65},la=(Math.round(o.lat*10)/10).toFixed(1),lo=(Math.round(o.lon*10)/10).toFixed(1);
+  try{const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&forecast_days=1&timezone=Europe%2FMadrid`);
+    const c=j&&j.current||{},code=Math.round(+c.weather_code),temp=+c.temperature_2m;if(!Number.isFinite(code)||code<0||code>99)return;
+    const d=j.daily||{},ok=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)?v:null;
+    WX={t:Date.now(),code,temp:Number.isFinite(temp)&&temp>-30&&temp<55?Math.round(temp):null,rise:ok((d.sunrise||[])[0]),set:ok((d.sunset||[])[0])};
+    store.set('wx',WX);drawHero();
+  }catch(e){}
+}
+drawHero();loadWx();
+setInterval(()=>{if(!$('s-dest').hidden){drawHero();loadWx()}},10*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s-dest').hidden){drawHero();loadWx()}});
 $('footTour').addEventListener('click',()=>openTour());$('footInst').addEventListener('click',()=>openGuide());
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;

@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.3.9",
+  "fecha": "26/12/2026",
+  "titulo": "La portada mira al cielo",
+  "cambios": [
+   "El saludo cambia con el momento del día: madrugada, mañana, tarde y noche, cada uno con sus frases.",
+   "El dibujo de la portada muestra el sol, el atardecer o la luna y las estrellas, y el tiempo que hace: nubes, lluvia, tormenta, niebla o nieve, con la temperatura.",
+   "Si llueve o hace buen día, la portada te da un consejo para moverte."
+  ]
+ },
+ {
   "version": "v1.3.8",
   "fecha": "26/12/2026",
   "titulo": "Pequeños arreglos",

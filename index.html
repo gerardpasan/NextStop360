@@ -40,7 +40,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.7" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.8" defer></script>
 <script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación." defer></script>
 </head>
 <body>
@@ -221,8 +221,10 @@ button{cursor:pointer}
   <style>
   .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-top:10px}
   .opt.best{border:2px solid var(--acc)}
-  .oh{display:flex;align-items:center;gap:10px}
+  .oh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
   .oh .tot{margin-left:auto;white-space:nowrap;font:700 20px "Space Grotesk",sans-serif}
+  .oh .tag{white-space:nowrap}
+  .oh .ot{font-weight:600;white-space:nowrap}
   .bsw{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
   .bsw-t{display:flex;align-items:center;gap:10px;flex:1}
   .bsw-k{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .2s}
@@ -563,7 +565,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.7', VDATE = '26/12/2026';
+const VERSION = 'v1.3.8', VDATE = '26/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -848,7 +850,7 @@ function plan(){
   $('opts').innerHTML='<div class="lbl" style="margin-top:16px">'+(ops.length>1?'Mejor opción y alternativas':'Mejor opción')+'</div>'+ops.map((x,k)=>{
     const tag=k?(x.bikeOnly||x.v1||x.v2)&&x.total<bestT?'<span class="tag" style="background:#2E9E5B;color:#fff">Más rápido en bici</span>':'':'<span class="tag">Recomendada</span>';
     if(x.bikeOnly)return `<button class="opt${k?'':' best'}" data-k="${k}">
-      <div class="oh">${BIKEPILL}<span style="font-weight:600">BiciPalma · todo el trayecto</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
+      <div class="oh">${BIKEPILL}<span class="ot">BiciPalma · todo el trayecto</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
       <ul class="steps"><li>A pie ${x.w1} min hasta la estación <b>${esc(x.from.n)}</b>${estCnt(x.from,'bikes')}</li><li>${rideTxt(x.ride)} hasta la estación <b>${esc(x.to.n)}</b>${estCnt(x.to,'docks')}</li>${x.w2?`<li>A pie ${x.w2} min hasta el destino</li>`:''}</ul>
     </button>`;
     const L=legInfo(x.legs),one=L.length===1;
@@ -860,7 +862,7 @@ function plan(){
     if(x.v2)steps.push(...bikeSteps(x.v2,null));else if(x.w2)steps.push(`<li>A pie ${x.w2} min hasta el destino</li>`);
     const pills=L.map(l=>pillHtml(l.r));if(x.v1)pills.unshift(BIKEPILL);if(x.v2)pills.push(BIKEPILL);
     return `<button class="opt${k?'':' best'}" data-k="${k}">
-      <div class="oh">${pills.join('<span aria-hidden="true">›</span>')}<span style="font-weight:600">${x.v1||x.v2?'Bici + '+(one?esc(MODE[L[0].r.m].toLowerCase()):'transporte'):one?esc(L[0].r.a)+' · '+esc(L[0].dd.h):'1 transbordo'}</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
+      <div class="oh">${pills.join('<span aria-hidden="true">›</span>')}<span class="ot">${x.v1||x.v2?'Bici + '+(one?esc(MODE[L[0].r.m].toLowerCase()):'transporte'):one?esc(L[0].r.a)+' · '+esc(L[0].dd.h):'1 transbordo'}</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
       <ul class="steps">${steps.join('')}</ul>
     </button>`}).join('')+(nb?`<div class="muted" style="font-size:13px;margin-top:12px">Las opciones en bici usan <b>BiciPalma</b>: tienes que estar dado de alta y desbloquear la bici con su app. ${BICI.live?'Bicis y anclajes libres en directo.':'Ahora no podemos ver las bicis libres: compruébalo en la app de BiciPalma.'} Tiempo en bici estimado${BICI.cells.size?' (más rápido por carril bici; carriles: © colaboradores de OpenStreetMap)':''}.</div>`:'');
 }
@@ -1100,7 +1102,7 @@ async function pickFromPhone(){
     store.set('contacts',cs);drawContacts();
   }catch(e){$('cNote').hidden=false;$('addForm').hidden=false}
 }
-$('myName').addEventListener('change',()=>{store.set('me',$('myName').value.trim());drawHello()});
+$('myName').addEventListener('change',()=>store.set('me',$('myName').value.trim()));
 function chosen(){const cs=store.get('contacts',[]);return [...notify].filter(i=>cs[i]).map(i=>cs[i])}
 const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -1656,8 +1658,8 @@ function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollS
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
-function drawHello(){const h=new Date().getHours(),name=String(store.get('me','')||'').trim().split(/\s+/)[0].slice(0,20);
-  $('hello').textContent=(h>=6&&h<13?'¡Buenos días':h>=13&&h<21?'¡Buenas tardes':'¡Buenas noches')+(name?', '+name:'')+'!';
+function drawHello(){const h=new Date().getHours();
+  $('hello').textContent=h>=6&&h<13?'¡Buenos días!':h>=13&&h<21?'¡Buenas tardes!':'¡Buenas noches!';
   const F=['Tú pones el destino; nosotros vigilamos la parada.','Puedes echar una cabezadita: te despertamos al llegar.','Bus, metro, tren o bici: buscamos la combinación más rápida.','Mira por la ventana tranquilo, que la parada la contamos nosotros.','Hoy no te pasas de parada. Palabra.','Dinos a dónde y te decimos cómo, y cuándo bajar.'];
   $('heroSub').textContent=F[Math.floor(Math.random()*F.length)];}
 drawHello();

@@ -1,5 +1,14 @@
 [
  {
+  "version": "v1.3.8",
+  "fecha": "26/12/2026",
+  "titulo": "Pequeños arreglos",
+  "cambios": [
+   "En las opciones de viaje, «Recomendada» y los minutos ya no se montan cuando no caben: pasan a una segunda línea.",
+   "El saludo de la portada ya no usa el nombre que pones al compartir un viaje."
+  ]
+ },
+ {
   "version": "v1.3.7",
   "fecha": "26/12/2026",
   "titulo": "Una portada más alegre",

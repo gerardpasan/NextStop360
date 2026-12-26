@@ -2,7 +2,7 @@
 <html lang="es" data-skin="nube">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:; connect-src 'self' https://tvfcohlmputcscmqyllw.supabase.co https://api.citybik.es; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' data: blob:; connect-src 'self' https://tvfcohlmputcscmqyllw.supabase.co https://api.citybik.es https://photon.komoot.io https://nominatim.openstreetmap.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NextStop360 · Transporte público y BiciPalma en Mallorca con alarma de parada</title>
 <meta name="description" content="Te dice cómo llegar en metro, tren, autobús o BiciPalma por Mallorca, combinándolos si así llegas antes, y te avisa con una alarma cuando llegas a tu…">
@@ -40,8 +40,8 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.5" defer></script>
-<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo." defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.6" defer></script>
+<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación." defer></script>
 </head>
 <body>
 <style>
@@ -146,7 +146,7 @@ button{cursor:pointer}
     <label class="lbl" for="q">O planifica tu viaje: destino</label>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Lugar, parada o estación">
+      <input id="q" type="search" autocomplete="off" placeholder="Dirección, lugar, parada o estación">
     </div>
     <div class="card" id="results" style="margin-top:10px" hidden></div>
     <button class="btn sec" id="mapDest" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Elegir en el mapa</button>
@@ -541,7 +541,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.5', VDATE = '25/12/2026';
+const VERSION = 'v1.3.6', VDATE = '26/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -591,23 +591,71 @@ $('origMap').addEventListener('click',()=>{$('origPanel').hidden=true;openMap('o
 
 // Búsqueda
 function lineNames(id){return [...new Set((IDX[id]||[]).map(([ri])=>ROUTES[ri].n))].join(', ')||'—'}
+// Búsqueda de destino: lugares, paradas y TAD en el móvil; direcciones con Photon (mientras escribes) y Nominatim (al pulsar Intro, si Photon no encuentra nada). Ambos usan OpenStreetMap.
+const GEO_BOX=[2.30,39.25,3.48,39.97];   // Mallorca: oeste, sur, este, norte
+let LOCAL=[],GEO={q:'',res:[],busy:false,done:false},geoT=0,geoSeq=0;
+const inBox=(la,lo)=>Number.isFinite(la)&&Number.isFinite(lo)&&lo>=GEO_BOX[0]&&lo<=GEO_BOX[2]&&la>=GEO_BOX[1]&&la<=GEO_BOX[3];
+function photonItem(f){
+  const p=f&&f.properties||{},c=f&&f.geometry&&f.geometry.coordinates||[],lat=+c[1],lon=+c[0];if(!inBox(lat,lon))return null;
+  const street=[p.street,p.housenumber].filter(Boolean).join(' '),town=p.city||p.town||p.village||p.locality||p.district||p.county||'';
+  let t=String(p.name||street||'').slice(0,80),sub=[];if(!t)return null;
+  if(p.housenumber&&!p.name)t=street;else if(street&&street!==t)sub.push(street);
+  if(p.osm_key==='highway'&&!p.housenumber)sub.unshift('Calle');
+  if(p.district&&p.district!==town&&p.district!==t)sub.push(p.district);if(town&&town!==t)sub.push(town);
+  return {t,s:sub.join(' · ').slice(0,90),lat,lon};
+}
+function nomItem(x){
+  const lat=+x.lat,lon=+x.lon;if(!inBox(lat,lon))return null;
+  const a=x.address||{},road=a.road||a.pedestrian||a.footway||a.square||'',street=[road,a.house_number].filter(Boolean).join(' ');
+  const town=a.city||a.town||a.village||a.municipality||'',barrio=a.suburb||a.neighbourhood||a.quarter||'';
+  let t=String(x.name||street||String(x.display_name||'').split(',')[0]||'').trim().slice(0,80);if(!t)return null;
+  const sub=[];if(street&&street!==t)sub.push(street);if(barrio&&barrio!==t)sub.push(barrio);if(town&&town!==t)sub.push(town);
+  return {t,s:sub.join(' · ').slice(0,90),lat,lon};
+}
+async function getJSON(u){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),7000);try{const r=await fetch(u,{signal:ctl.signal,referrerPolicy:'strict-origin'});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(tm)}}
+async function geoSearch(q,final){
+  if($('q').value.trim()!==q)return;q=q.slice(0,120);const my=++geoSeq;GEO={q,res:GEO.q===q?GEO.res:[],busy:true,done:false};drawResults();
+  let res=[];
+  try{const j=await getJSON('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lat=39.58&lon=2.65&bbox='+GEO_BOX.join(','));
+    res=(j.features||[]).map(photonItem).filter(Boolean)}catch(e){}
+  if(!res.length&&final){
+    try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=es&bounded=1&viewbox='+[GEO_BOX[0],GEO_BOX[3],GEO_BOX[2],GEO_BOX[1]].join(',')+'&q='+encodeURIComponent(q));
+      res=(Array.isArray(j)?j:[]).map(nomItem).filter(Boolean)}catch(e){}
+  }
+  if(my!==geoSeq||$('q').value.trim().slice(0,120)!==q)return;
+  const seen=new Set();res=res.filter(x=>{const k=norm(x.t+'|'+x.s);if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
+  GEO={q,res,busy:false,done:true,final};drawResults();
+}
 function search(){
-  const v=norm($('q').value.trim());
-  if(v.length<2||!D){$('results').hidden=true;return}
+  const raw=$('q').value.trim(),v=norm(raw);
+  clearTimeout(geoT);
+  if(v.length<2||!D){$('results').hidden=true;geoSeq++;GEO={q:'',res:[],busy:false,done:false};return}
   const pl=PLACES.filter(p=>norm(p[0]).includes(v)).map(p=>({type:'place',p}));
-  const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).map(s=>({s,k:(norm(s[1]).startsWith(v)?0:norm(s[1]).includes(' '+v)?1:2)*1000+s[1].length})).sort((a,b)=>a.k-b.k).slice(0,8).map(x=>({type:'stop',s:x.s}));
+  const sp=D.stops.filter(s=>IDX[s[0]]&&(norm(s[1]).includes(v)||s[4]===v)).map(s=>({s,k:(norm(s[1]).startsWith(v)?0:norm(s[1]).includes(' '+v)?1:2)*1000+s[1].length})).sort((a,b)=>a.k-b.k).slice(0,6).map(x=>({type:'stop',s:x.s}));
   const td=[];TAD.forEach(t=>{const hit=t.z.find(z=>norm(z).includes(v))||((norm(t.id).startsWith(v)||'bus a demanda'.includes(v)||norm(t.n).includes(v))&&t.z[0]);if(hit)td.push({type:'tad',t,z:hit})});
-  const all=[...td,...pl,...sp];
-  $('results').hidden=false;
-  if(!all.length){$('results').innerHTML='<div class="row"><span class="muted">Sin resultados. Prueba con otro nombre o elige en el mapa.</span></div>';return}
-  $('results').innerHTML=all.map((x,i)=>x.type==='tad'
+  LOCAL=[...td,...pl,...sp];
+  if(raw.length>=3){GEO.busy=true;GEO.done=false;geoT=setTimeout(()=>geoSearch(raw,false),450)}else{geoSeq++;GEO={q:'',res:[],busy:false,done:false}}
+  drawResults();
+}
+function drawResults(){
+  const loc=LOCAL.map((x,i)=>x.type==='tad'
     ?`<button class="row" data-i="${i}"><span class="pill" style="background:#7A4FB5;color:#fff">${esc(x.t.id)}</span><span><span class="t">${esc(x.z)}</span><br><span class="s">Bus a demanda · ${esc(x.t.n)}</span></span></button>`
     :x.type==='place'
     ?`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">●</span><span><span class="t">${esc(x.p[0])}</span><br><span class="s">Lugar</span></span></button>`
-    :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4]||'·')}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`).join('');
-  $('results').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=all[+b.dataset.i];
-    if(x.type==='tad')openTad(x.t,x.z);else if(x.type==='place')setDest(x.p[0],x.p[1],x.p[2]);else setDest(x.s[1],x.s[2],x.s[3],x.s[0])};
+    :`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--ink)">${esc(x.s[4]||'·')}</span><span><span class="t">${esc(x.s[1])}</span><br><span class="s">Parada · líneas ${esc(lineNames(x.s[0]))}</span></span></button>`);
+  const geo=GEO.res.map((x,i)=>`<button class="row" data-g="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)" aria-hidden="true">⌖</span><span><span class="t">${esc(x.t)}</span><br><span class="s">${esc(x.s||'Dirección')}</span></span></button>`);
+  let h=loc.join('');
+  if(geo.length)h+='<div class="lbl" style="margin:10px 14px 2px">Direcciones</div>'+geo.join('')+'<div class="muted" style="font-size:12px;padding:4px 14px 8px">Direcciones: © colaboradores de OpenStreetMap</div>';
+  else if(GEO.busy)h+='<div class="row"><span class="muted">Buscando direcciones…</span></div>';
+  else if(GEO.done&&!loc.length)h+=`<div class="row"><span class="muted">${GEO.final?'No hemos encontrado esa dirección en Mallorca. Prueba con calle y número, o elige en el mapa.':'Sin resultados. Pulsa Intro para buscar la dirección con más detalle, o elige en el mapa.'}</span></div>`;
+  else if(!loc.length)h='<div class="row"><span class="muted">Sin resultados. Escribe una dirección, un lugar o una parada, o elige en el mapa.</span></div>';
+  $('results').hidden=false;$('results').innerHTML=h;
 }
+$('results').addEventListener('click',e=>{
+  const g=e.target.closest('.row[data-g]');if(g){const x=GEO.res[+g.dataset.g];if(x)setDest(x.t,x.lat,x.lon);return}
+  const b=e.target.closest('.row[data-i]');if(!b)return;const x=LOCAL[+b.dataset.i];if(!x)return;
+  if(x.type==='tad')openTad(x.t,x.z);else if(x.type==='place')setDest(x.p[0],x.p[1],x.p[2]);else setDest(x.s[1],x.s[2],x.s[3],x.s[0])});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const raw=$('q').value.trim();if(raw.length>=3){clearTimeout(geoT);geoSearch(raw,true)}}});
 $('q').addEventListener('input',search);
 $('places').innerHTML=PLACES.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p[0])}</button>`).join('');
 $('places').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=PLACES[+b.dataset.i];setDest(p[0],p[1],p[2])}});

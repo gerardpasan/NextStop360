@@ -1,5 +1,14 @@
 [
  {
+  "version": "v1.3.6",
+  "fecha": "26/12/2026",
+  "titulo": "Busca cualquier dirección",
+  "cambios": [
+   "En «¿A dónde vas?» ya puedes escribir cualquier dirección o lugar de Mallorca, con calle y número, y la app te propone cómo llegar desde las paradas más cercanas.",
+   "Si no la encuentra mientras escribes, pulsa Intro para buscarla con más detalle."
+  ]
+ },
+ {
   "version": "v1.3.5",
   "fecha": "25/12/2026",
   "titulo": "Tu privacidad, a la vista",

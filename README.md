@@ -69,6 +69,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.3.7 (26/12/2026):** pantalla de inicio nueva: saludo según la hora, «¿Dónde vamos hoy?» con una frase que cambia, buscador arriba y tarjeta «¿Ya estás dentro?» para marcar solo la parada.
 - **v1.3.6 (26/12/2026):** búsqueda de cualquier dirección de Mallorca en el destino (Photon mientras escribes y Nominatim al pulsar Intro, ambos de OpenStreetMap).
 - **v1.3.5 (25/12/2026):** enlace «Privacidad» en el pie con el compromiso de privacidad y lo que guarda la app (`privacidad360.js`).
 - **v1.3.4 (24/12/2026):** aviso común de las apps 360 al entrar tras una actualización, con «Ver novedades» (`novedades.json`), y aviso de versión nueva sin recargar.

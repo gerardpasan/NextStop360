@@ -1,5 +1,14 @@
 [
  {
+  "version": "v1.3.7",
+  "fecha": "26/12/2026",
+  "titulo": "Una portada más alegre",
+  "cambios": [
+   "La pantalla de inicio te saluda y pregunta «¿Dónde vamos hoy?», con el buscador a mano.",
+   "Si ya vas en el bus, el metro o el tren, toca «¿Ya estás dentro?» y marca tu parada."
+  ]
+ },
+ {
   "version": "v1.3.6",
   "fecha": "26/12/2026",
   "titulo": "Busca cualquier dirección",

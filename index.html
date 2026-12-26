@@ -40,7 +40,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.6" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.3.7" defer></script>
 <script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación." defer></script>
 </head>
 <body>
@@ -109,44 +109,29 @@ button{cursor:pointer}
   .orig svg{flex:none}
   </style>
   <section id="s-dest">
-    <h1 style="margin:8px 0 4px;font-size:34px;line-height:1.08">¿A dónde vas?</h1>
-    <p class="muted" style="margin:0 0 16px">Elige tu destino. Te recomendamos cómo ir y te avisamos cuando tengas que bajar.</p>
-    <div class="card" id="installCard" hidden style="padding:14px;margin-bottom:14px;background:var(--soft);border-color:transparent">
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M42 14.68A20 20 0 1 1 28.53 12.3" fill="none" stroke="var(--on)" stroke-width="4.5" stroke-linecap="round"/><path d="M27.2 6.6L35.6 11.9L27.9 17.9Z" fill="var(--on)"/><path d="M32 45s-8.5-8.6-8.5-14.3a8.5 8.5 0 0 1 17 0C40.5 36.4 32 45 32 45z" fill="var(--on)"/><circle cx="32" cy="30.7" r="3.3" fill="var(--acc)"/></svg>
-        <div style="flex:1"><div style="font-weight:600">Instala NextStop360 en tu móvil</div><div class="muted">Tenla en tu pantalla de inicio como una app más y recibe los avisos de tu familia.</div></div>
-        <button class="chip" id="installClose" aria-label="Ocultar" style="min-width:44px;padding:0">✕</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
-        <button class="btn" id="installOpen" style="min-height:48px">Cómo instalarla</button>
-        <button class="btn sec" id="shareOpen" style="min-height:48px">Compartirla</button>
-      </div>
-    </div>
     <button class="card" id="activeBanner" hidden style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:14px;color:var(--ink);border:2px solid var(--acc)">
       <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px">▶</span>
       <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
       <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
     </button>
-    <div id="pasteWrap" class="card" style="padding:12px 14px;margin-bottom:14px" hidden>
-      <label class="lbl" for="pasteIn">Pega el enlace o el código del viaje que te han enviado</label>
-      <div class="send"><input id="pasteIn" class="field" autocomplete="off" placeholder="Ej.: …/NextStop360/?v=Ab3xK9p2"><button class="btn" id="pasteGo" style="width:auto">Seguir</button></div>
-      <button class="chip" id="pasteClip" style="margin-top:8px" hidden>Pegar el enlace copiado</button>
-    </div>
-    <div id="sharedWrap" hidden style="margin-bottom:18px">
-      <div class="lbl" style="margin-bottom:8px">Viajes compartidos contigo</div>
-      <div id="sharedMap" style="isolation:isolate;height:200px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px;overflow:hidden" hidden aria-label="Mapa de los viajes compartidos contigo"></div>
-      <div class="card" id="sharedList"></div>
-    </div>
-    <button class="chip" id="pasteBtn" style="margin-bottom:14px">¿Te han compartido un viaje? Ábrelo aquí</button>
-    <button class="card" id="quickBtn" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:18px;color:var(--ink)">
-      <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span>
-      <span style="flex:1"><span style="font-weight:600;display:block">Ya voy en el bus, metro o tren</span><span class="muted">Solo avísame de mi parada</span></span>
-      <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
-    </button>
-    <label class="lbl" for="q">O planifica tu viaje: destino</label>
+    <div class="hero">
+      <div class="hero-top">
+        <div style="min-width:0">
+          <div class="hello" id="hello">¡Hola!</div>
+          <h1 class="hero-t">¿Dónde vamos hoy?</h1>
+          <p class="hero-s" id="heroSub">Tú pones el destino; nosotros vigilamos la parada.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 120 96" aria-hidden="true">
+          <path d="M8 84 C 30 60, 52 92, 74 66 S 104 40, 108 22" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>
+          <g transform="translate(14 46)"><rect width="46" height="30" rx="9" fill="var(--acc)"/><rect x="6" y="6" width="14" height="10" rx="3" fill="var(--on)" opacity=".9"/><rect x="24" y="6" width="16" height="10" rx="3" fill="var(--on)" opacity=".9"/><circle cx="12" cy="30" r="5" fill="var(--ink)"/><circle cx="34" cy="30" r="5" fill="var(--ink)"/><rect x="18" y="20" width="10" height="2.5" rx="1.2" fill="var(--on)" opacity=".7"/></g>
+          <g transform="translate(66 62)" fill="none" stroke="#2E9E5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="6"/><circle cx="30" cy="16" r="6"/><path d="M6 16 L13 4 H24 L30 16 M13 4 L18 16 H6 M20 0 H26"/></g>
+          <g transform="translate(94 2)"><path d="M12 30 C12 30 2 19 2 12 a10 10 0 0 1 20 0 C22 19 12 30 12 30 Z" fill="#ffcc00" stroke="var(--ink)" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" fill="var(--ink)"/></g>
+        </svg>
+      </div>
+    <label class="sr" for="q">Destino</label>
     <div class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Dirección, lugar, parada o estación">
+      <input id="q" type="search" autocomplete="off" placeholder="Calle, lugar o parada">
     </div>
     <div class="card" id="results" style="margin-top:10px" hidden></div>
     <button class="btn sec" id="mapDest" style="margin-top:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Elegir en el mapa</button>
@@ -161,6 +146,34 @@ button{cursor:pointer}
     <button class="row" id="useGps"><span class="pill" style="background:var(--soft);color:var(--acc)">◎</span><span class="t">Mi ubicación actual</span></button>
     <button class="row" id="origMap"><span class="pill" style="background:var(--soft);color:var(--acc)">⌖</span><span class="t">Elegir en el mapa</span></button>
   </section>
+    </div>
+    <button class="card tile" id="quickBtn">
+      <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span>
+      <span style="flex:1"><span style="font-weight:700;display:block;font-size:17px">¿Ya estás dentro?</span><span class="muted">Marca tu parada y te avisamos al llegar: bus, metro o tren</span></span>
+      <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
+    </button>
+    <div id="sharedWrap" hidden style="margin-bottom:18px">
+      <div class="lbl" style="margin-bottom:8px">Viajes compartidos contigo</div>
+      <div id="sharedMap" style="isolation:isolate;height:200px;border-radius:16px;border:1px solid var(--line);background:var(--soft);margin-bottom:8px;overflow:hidden" hidden aria-label="Mapa de los viajes compartidos contigo"></div>
+      <div class="card" id="sharedList"></div>
+    </div>
+    <button class="chip" id="pasteBtn" style="margin-bottom:14px">¿Te han compartido un viaje? Ábrelo aquí</button>
+    <div id="pasteWrap" class="card" style="padding:12px 14px;margin-bottom:14px" hidden>
+      <label class="lbl" for="pasteIn">Pega el enlace o el código del viaje que te han enviado</label>
+      <div class="send"><input id="pasteIn" class="field" autocomplete="off" placeholder="Ej.: …/NextStop360/?v=Ab3xK9p2"><button class="btn" id="pasteGo" style="width:auto">Seguir</button></div>
+      <button class="chip" id="pasteClip" style="margin-top:8px" hidden>Pegar el enlace copiado</button>
+    </div>
+    <div class="card" id="installCard" hidden style="padding:14px;margin-bottom:14px;background:var(--soft);border-color:transparent">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" style="flex:none"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M42 14.68A20 20 0 1 1 28.53 12.3" fill="none" stroke="var(--on)" stroke-width="4.5" stroke-linecap="round"/><path d="M27.2 6.6L35.6 11.9L27.9 17.9Z" fill="var(--on)"/><path d="M32 45s-8.5-8.6-8.5-14.3a8.5 8.5 0 0 1 17 0C40.5 36.4 32 45 32 45z" fill="var(--on)"/><circle cx="32" cy="30.7" r="3.3" fill="var(--acc)"/></svg>
+        <div style="flex:1"><div style="font-weight:600">Instala NextStop360 en tu móvil</div><div class="muted">Tenla en tu pantalla de inicio como una app más y recibe los avisos de tu familia.</div></div>
+        <button class="chip" id="installClose" aria-label="Ocultar" style="min-width:44px;padding:0">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
+        <button class="btn" id="installOpen" style="min-height:48px">Cómo instalarla</button>
+        <button class="btn sec" id="shareOpen" style="min-height:48px">Compartirla</button>
+      </div>
+    </div>
     <div id="histWrap" style="margin-top:18px" hidden>
       <div class="lbl" style="margin-bottom:8px">Tus viajes recientes</div>
       <div class="card" id="hist"></div>
@@ -217,6 +230,15 @@ button{cursor:pointer}
   .bsw[aria-checked=true] .bsw-k{background:#2E9E5B}
   .bsw[aria-checked=true] .bsw-k::after{transform:translateX(18px)}
   .flink{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .hero{background:linear-gradient(160deg,var(--soft) 0%,var(--card) 85%);border:1px solid var(--line);border-radius:24px;padding:18px 16px 16px;margin:6px 0 14px}
+  .hero-top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+  .hello{font-weight:700;color:var(--acc);font-size:15px}
+  .hero-t{font-size:32px;line-height:1.08;margin:4px 0 6px}
+  .hero-s{margin:0 0 14px;color:var(--mute);min-height:2.6em}
+  .hero-art{flex:none;width:104px;height:auto;margin:-4px -4px 0 0}
+  .hero .orig{background:var(--card)}
+  .tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-bottom:16px;color:var(--ink);border:2px solid var(--acc);border-radius:20px}
   .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
   .steps{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
   .steps li{padding:2px 0}
@@ -541,7 +563,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.3.6', VDATE = '26/12/2026';
+const VERSION = 'v1.3.7', VDATE = '26/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1016,7 +1038,7 @@ const TOUR=[
    t:'Bienvenido a NextStop360',p:'Tu copiloto en el bus, el metro, el tren y la bici de Mallorca.',
    l:['<b>✓</b> Te dice cómo llegar a donde vas','<b>✓</b> Te avisa con alarma cuando llega tu parada','<b>✓</b> Tu familia puede seguir tu viaje en directo']},
   {art:ICON('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/><path d="M2 6c1-2 2-3 3-3.5M22 6c-1-2-2-3-3-3.5"/>'),
-   t:'¿Ya vas en el bus?',p:'Toca «Ya voy en el bus, metro o tren» y elige tu línea y tu parada.',
+   t:'¿Ya estás dentro?',p:'Toca «¿Ya estás dentro?», elige tu línea y marca tu parada: te avisamos al llegar.',
    l:['<b>1</b> Te avisamos una parada antes','<b>2</b> Y suena una alarma al llegar, aunque te hayas dormido','<b>3</b> En el metro, sin GPS, seguimos tu viaje con el horario']},
   {art:ICON('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'),
    t:'¿No sabes dónde bajarte?',p:'Escribe a dónde vas o márcalo en el mapa.',
@@ -1078,7 +1100,7 @@ async function pickFromPhone(){
     store.set('contacts',cs);drawContacts();
   }catch(e){$('cNote').hidden=false;$('addForm').hidden=false}
 }
-$('myName').addEventListener('change',()=>store.set('me',$('myName').value.trim()));
+$('myName').addEventListener('change',()=>{store.set('me',$('myName').value.trim());drawHello()});
 function chosen(){const cs=store.get('contacts',[]);return [...notify].filter(i=>cs[i]).map(i=>cs[i])}
 const b64=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
@@ -1634,6 +1656,11 @@ function drawHome(){drawInstallCard();drawActive();drawHist();drawShared();pollS
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
+function drawHello(){const h=new Date().getHours(),name=String(store.get('me','')||'').trim().split(/\s+/)[0].slice(0,20);
+  $('hello').textContent=(h>=6&&h<13?'¡Buenos días':h>=13&&h<21?'¡Buenas tardes':'¡Buenas noches')+(name?', '+name:'')+'!';
+  const F=['Tú pones el destino; nosotros vigilamos la parada.','Puedes echar una cabezadita: te despertamos al llegar.','Bus, metro, tren o bici: buscamos la combinación más rápida.','Mira por la ventana tranquilo, que la parada la contamos nosotros.','Hoy no te pasas de parada. Palabra.','Dinos a dónde y te decimos cómo, y cuándo bajar.'];
+  $('heroSub').textContent=F[Math.floor(Math.random()*F.length)];}
+drawHello();
 $('footTour').addEventListener('click',()=>openTour());$('footInst').addEventListener('click',()=>openGuide());
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;

@@ -40,9 +40,9 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.5.0" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.6.0" defer></script>
 <script src="atras360.js" data-capas="[&quot;.ov:not([hidden])&quot;]" defer></script>
-<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km)." defer></script>
+<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km). Tu casa, si la guardas, se queda solo en tu móvil. Si enciendes los recordatorios de temporada, se guarda la suscripción de avisos y el último día de uso hasta que los apagas." defer></script>
 </head>
 <body>
 <style>
@@ -110,6 +110,11 @@ button{cursor:pointer}
   .orig svg{flex:none}
   </style>
   <section id="s-dest">
+    <button class="card" id="casaCard" hidden style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:14px;color:var(--ink);border:2px solid var(--acc)">
+      <span class="pill" style="background:var(--acc);color:var(--on);height:44px;min-width:44px;border-radius:12px;font-size:22px" aria-hidden="true">🏠</span>
+      <span style="flex:1;min-width:0"><span style="font-weight:700;font-size:18px;display:block">Volver a casa</span><span class="muted" id="casaTxt" style="display:block">Toca para ver cómo volver</span></span>
+      <span aria-hidden="true" style="font-size:20px;color:var(--mute)">›</span>
+    </button>
     <button class="card" id="activeBanner" hidden style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:14px;color:var(--ink);border:2px solid var(--acc)">
       <span class="pill" style="background:var(--acc);color:var(--on);height:40px;min-width:40px;border-radius:12px">▶</span>
       <span style="flex:1"><span style="font-weight:600;display:block">Tienes un viaje en curso</span><span class="muted" id="activeTxt"></span></span>
@@ -271,6 +276,7 @@ button{cursor:pointer}
     <div class="muted">Destino</div>
     <h2 id="planTitle" style="margin:0 0 6px;font-size:26px;line-height:1.15"></h2>
     <div class="muted" id="planFrom"></div>
+    <button class="chip" id="casaBtn" style="margin-top:10px">🏠 Guardar como mi casa</button>
     <button class="bsw" id="bikeTog" role="switch" aria-checked="true" hidden><span class="bsw-t"><span class="pill" style="background:#2E9E5B;color:#fff">Bici</span>Incluir BiciPalma en las rutas</span><span class="bsw-k" aria-hidden="true"></span></button>
     <div class="note" id="needOrig" style="margin-top:14px" hidden>
       <div style="font-weight:600">¿Desde dónde sales?</div>
@@ -590,7 +596,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.5.0', VDATE = '27/12/2026';
+const VERSION = 'v1.6.0', VDATE = '27/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -844,7 +850,7 @@ function setDest(name,lat,lon,stop,keepTad){
   if(!keepTad){st.tad=null;$('tadBox').innerHTML=''}
   st.bike=null;$('bikeBox').innerHTML='';
   st.dest={name,lat,lon,stop:stop||null};$('q').value='';$('results').hidden=true;
-  $('planTitle').textContent=name;show('s-plan');plan();
+  $('planTitle').textContent=name;casaBtnDraw();show('s-plan');plan();
 }
 function plan(){
   $('bikeBox').innerHTML='';$('opts').after($('bikeBox'));$('opts').innerHTML='';$('bikeTog').hidden=true;$('noOpts').hidden=true;$('needOrig').hidden=true;
@@ -1289,11 +1295,34 @@ $('tempSi').addEventListener('click',async()=>{$('tempOfr').hidden=true;await te
 $('tempNo').addEventListener('click',()=>{$('tempOfr').hidden=true;toast('De acuerdo. Puedes encenderlos cuando quieras en el inicio')});
 
 // Guardados: destinos
+// Volver a casa (v1.6.0): la casa se guarda solo en el móvil; la ubicación solo se lee si ya diste permiso, y no sale del móvil
+const casaGet=()=>{const c=store.get('casa',null);return c&&Number.isFinite(c.lat)&&Number.isFinite(c.lon)?c:null};
+const esCasa=d=>{const c=casaGet();return !!(c&&d&&dist(c.lat,c.lon,d.lat,d.lon)<60)};
+function casaBtnDraw(){$('casaBtn').textContent=esCasa(st.dest)?'🏠 Es tu casa · Quitar':'🏠 Guardar como mi casa'}
+$('casaBtn').addEventListener('click',()=>{
+  if(esCasa(st.dest)){store.set('casa',null);toast('Ya no está guardada como tu casa')}
+  else{const d=st.dest;store.set('casa',{name:d.name,lat:d.lat,lon:d.lon,stop:d.stop||null});toast('Guardada como tu casa. Por la tarde, al abrir la app, te propondremos la vuelta',5000)}
+  casaBtnDraw();drawFavs()});
+async function casaDraw(){
+  const card=$('casaCard'),c=casaGet();card.hidden=true;
+  if(!c||!ROUTES.length||!navigator.geolocation)return;
+  const h=new Date().getHours();if(h<14&&h>=2)return; // de las 14:00 a las 2:00
+  try{if(!navigator.permissions||(await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}catch(e){return}
+  navigator.geolocation.getCurrentPosition(p=>{
+    const o={lat:p.coords.latitude,lon:p.coords.longitude,label:'Mi ubicación',gps:true};
+    if(dist(o.lat,o.lon,c.lat,c.lon)<800||$('s-dest').hidden||!$('casaCard'))return;
+    if(!st.origin||st.origin.gps){st.origin=o;drawOrig()}
+    let txt='Toca para ver cómo volver';
+    try{const sd=st.dest,so=st.origin;st.origin=o;st.dest=c;const ops=options(false);st.dest=sd;st.origin=so;
+      if(ops.length){const x=ops[0],L=legInfo(x.legs);txt='<span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;vertical-align:middle">'+L.map(l=>pillHtml(l.r)).join('<span aria-hidden="true">›</span>')+'</span> · unos '+Math.round(x.total)+' min'}}catch(e){}
+    $('casaTxt').innerHTML=txt;card.hidden=false},()=>{},{enableHighAccuracy:false,timeout:8000,maximumAge:120000});
+}
+$('casaCard').addEventListener('click',()=>{const c=casaGet();if(c)setDest(c.name,c.lat,c.lon,c.stop)});
 function drawFavs(){
-  const f=store.get('favs2',[]);
-  $('favWrap').hidden=!f.length;
-  $('favs').innerHTML=f.map((x,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">★</span><span class="t">${esc(x.name)}</span></button>`).join('');
-  $('favs').onclick=e=>{const b=e.target.closest('.row[data-i]');if(!b)return;const x=f[+b.dataset.i];setDest(x.name,x.lat,x.lon,x.stop)};
+  const c=casaGet(),f=store.get('favs2',[]).filter(x=>!esCasa(x));
+  $('favWrap').hidden=!f.length&&!c;
+  $('favs').innerHTML=(c?`<button class="row" data-casa="1"><span class="pill" style="background:var(--soft);color:var(--acc)">🏠</span><span class="t">Casa <span class="muted" style="font-weight:400">· ${esc(c.name)}</span></span></button>`:'')+f.map((x,i)=>`<button class="row" data-i="${i}"><span class="pill" style="background:var(--soft);color:var(--acc)">★</span><span class="t">${esc(x.name)}</span></button>`).join('');
+  $('favs').onclick=e=>{if(e.target.closest('.row[data-casa]')){const c=casaGet();if(c)setDest(c.name,c.lat,c.lon,c.stop);return}const b=e.target.closest('.row[data-i]');if(!b)return;const x=f[+b.dataset.i];setDest(x.name,x.lat,x.lon,x.stop)};
 }
 $('fav').addEventListener('click',()=>{const f=store.get('favs2',[]).filter(x=>x.name!==st.dest.name);f.unshift(st.dest);store.set('favs2',f.slice(0,6));drawFavs();$('fav').textContent='Guardado ✓'});
 
@@ -1701,7 +1730,7 @@ $('inAppCopy').addEventListener('click',async()=>{try{await navigator.clipboard.
 $('inAppInst').addEventListener('click',()=>openGuide());
 $('inAppHelp').addEventListener('click',()=>{const el=$('inAppSteps');el.hidden=!el.hidden;
   el.innerHTML='Para que los enlaces se abran siempre en la app (Android):<br>1. Abre los <b>Ajustes</b> del móvil → <b>Aplicaciones</b> → <b>NextStop360</b>.<br>2. Entra en <b>Abrir de forma predeterminada</b> (o «Abrir enlaces compatibles»).<br>3. Actívalo y marca <b>'+esc(location.hostname)+'</b>.<br>Si instalaste la app antes del 19 de diciembre de 2026 (desde gerardpasan.github.io), desinstálala y vuelve a instalarla desde '+esc(location.hostname)+'.'});$('pasteIn').addEventListener('keydown',e=>{if(e.key==='Enter')pasteGo()});
-function drawHome(){tempDraw();tempUso();drawInstallCard();drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
+function drawHome(){casaDraw();tempDraw();tempUso();drawInstallCard();drawActive();drawHist();drawShared();pollShared();clearInterval(sT);sT=setInterval(()=>{if(!$('s-dest').hidden)pollShared()},20000)}
 
 // Inicio
 setSkin(store.get('skin','nube'));drawOrig();$('ver').textContent=VERSION+' · '+VDATE;
@@ -1764,7 +1793,7 @@ async function loadWx(force){
 }
 drawHero();loadWx();
 setInterval(()=>{if(!$('s-dest').hidden){drawHero();loadWx()}},10*60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s-dest').hidden){drawHero();loadWx()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('s-dest').hidden){drawHero();loadWx();casaDraw()}});
 $('footTour').addEventListener('click',()=>openTour());$('footInst').addEventListener('click',()=>openGuide());
 fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   D=d;ROUTES=d.routes;for(const s of d.stops)S[s[0]]=s;

@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.6.0",
+  "fecha": "27/12/2026",
+  "titulo": "Volver a casa",
+  "cambios": [
+   "Busca tu casa y pulsa «🏠 Guardar como mi casa». Se guarda solo en tu móvil.",
+   "Por la tarde y por la noche, si abres la app lejos de casa, arriba te sale «Volver a casa» con la mejor opción. Un toque y tienes la ruta.",
+   "Solo funciona si ya has dejado que la app use tu ubicación, y tu ubicación no sale del móvil."
+  ]
+ },
+ {
   "version": "v1.5.0",
   "fecha": "27/12/2026",
   "titulo": "Recordatorios de temporada",

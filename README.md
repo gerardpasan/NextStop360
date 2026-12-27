@@ -70,6 +70,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.6.4 (27/12/2026):** `atras360.js` corregido: al entrar por un enlace compartido, el botón atrás cierra la ventana abierta.
 - **v1.6.3 (27/12/2026):** interruptor «Mostrar rutas con 2 transbordos» (desmarcado por defecto, se recuerda). Con él, el planificador busca también rutas de tres líneas (origen → intermedia → destino, transbordos de hasta 300 m) y las muestra si no hay otra opción o si ahorran tiempo.
 - **v1.6.2 (27/12/2026):** sin combinación andando, taxi o coche hasta la parada más práctica (solo en el extremo que lo necesita, como mucho un tercio del camino o 4 km), taxi o coche desde la última parada si el destino queda lejos, y taxi o coche para todo el trayecto como alternativa. Tiempo estimado por tramos de velocidad.
 - **v1.6.1 (27/12/2026):** recordatorios de temporada activados por defecto, en una línea pequeña al final del inicio para desmarcarlos (solo llegan con los avisos permitidos); se quita la oferta en «Has llegado». Restaurado `sw.js`, que v1.6.0 subió vacío (sin él no había avisos push ni uso sin conexión).

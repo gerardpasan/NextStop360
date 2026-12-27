@@ -1,5 +1,13 @@
 [
  {
+  "version": "v1.6.4",
+  "fecha": "27/12/2026",
+  "titulo": "Botón atrás corregido",
+  "cambios": [
+   "Al entrar desde un enlace compartido, el botón atrás ya cierra la ventana abierta."
+  ]
+ },
+ {
   "version": "v1.6.3",
   "fecha": "27/12/2026",
   "titulo": "Rutas con 2 transbordos",

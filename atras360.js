@@ -73,8 +73,16 @@
   function sincroniza() {
     if (saliendo) return;
     var obj = 1 + capas().length;
+    // la pantalla abierta por la app con #… aún no lleva marca: sin ella, «atrás» no sabría cerrar la ventana
+    if (n < obj && (!history.state || history.state.a360 !== n)) { try { history.replaceState({ a360: n }, ''); } catch (e) { return; } }
     while (n < obj) { n++; try { history.pushState({ a360: n }, ''); } catch (e) { return; } }
-    if (n > obj) { var k = n - obj; n = obj; ignorar++; history.go(-k); }
+    if (n > obj) {
+      var k = n - obj, st = history.state;
+      n = obj;
+      // si al cerrar la ventana la app ya ha cambiado de pantalla (#…), retroceder desharía ese cambio
+      if (!st || st.a360 !== obj + k) return;
+      ignorar++; history.go(-k);
+    }
   }
   function aviso() {
     if (toast) toast.remove();

@@ -70,6 +70,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.6.1 (27/12/2026):** recordatorios de temporada activados por defecto, en una línea pequeña al final del inicio para desmarcarlos (solo llegan con los avisos permitidos); se quita la oferta en «Has llegado». Restaurado `sw.js`, que v1.6.0 subió vacío (sin él no había avisos push ni uso sin conexión).
 - **v1.6.0 (27/12/2026):** «Volver a casa»: la casa se guarda solo en el dispositivo (`ns360.casa`) con «🏠 Guardar como mi casa» en la pantalla del destino, y aparece la primera en Guardados. De 14:00 a 2:00, si el permiso de ubicación ya está concedido y estás a más de 800 m, el inicio muestra la tarjeta con la mejor opción. No pide permisos nuevos ni envía la ubicación.
 - **v1.5.0 (27/12/2026):** «Recordatorios de temporada» en el inicio, apagados por defecto, y oferta única en «Has llegado». 12 avisos al año (Sant Sebastià, Día de la Tierra, bici, playa, Semana de la Movilidad, Navidad) a las 11:00, separados 6 días y nunca a quien ha usado la app en 3 días. El móvil solo se guarda mientras están encendidos (`ns360_temp_subs`); textos y fechas en `ns360_temporada`.
 - **v1.4.1 (27/12/2026):** se retira «Letra grande»; pie más corto.

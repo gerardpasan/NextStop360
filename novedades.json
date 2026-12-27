@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.6.1",
+  "fecha": "27/12/2026",
+  "titulo": "Recordatorios de temporada, más discretos",
+  "cambios": [
+   "Los recordatorios de temporada vienen activados y ocupan solo una línea al final del inicio, donde puedes desmarcarlos.",
+   "Solo llegan si permites los avisos de NextStop360.",
+   "Arreglado: con la versión anterior podían no llegar los avisos ni funcionar la app sin conexión."
+  ]
+ },
+ {
   "version": "v1.6.0",
   "fecha": "27/12/2026",
   "titulo": "Volver a casa",

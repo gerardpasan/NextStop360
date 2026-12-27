@@ -40,9 +40,9 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.6.0" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.6.1" defer></script>
 <script src="atras360.js" data-capas="[&quot;.ov:not([hidden])&quot;]" defer></script>
-<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km). Tu casa, si la guardas, se queda solo en tu móvil. Si enciendes los recordatorios de temporada, se guarda la suscripción de avisos y el último día de uso hasta que los apagas." defer></script>
+<script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km). Tu casa, si la guardas, se queda solo en tu móvil. Los recordatorios de temporada vienen activados y solo llegan si permites los avisos: mientras estén activados se guarda la suscripción de avisos y el último día de uso; se apagan al pie del inicio." defer></script>
 </head>
 <body>
 <style>
@@ -199,9 +199,9 @@ button{cursor:pointer}
       <summary style="min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600"><span class="pill" style="background:#7A4FB5;color:#fff">TAD</span>Bus a demanda de la EMT</summary>
       <div id="tadItems" style="padding-bottom:12px"></div>
     </details>
-    <label class="card" id="tempBox" style="display:flex;gap:12px;align-items:flex-start;padding:14px;margin-top:14px;cursor:pointer">
-      <input type="checkbox" id="tempChk" style="width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--acc)">
-      <span><span style="font-weight:600;display:block">🌿 Recordatorios de temporada</span><span class="muted" style="font-size:14px">Unos pocos avisos al año para animarte a moverte en bus, metro, tren o bici: Sant Sebastià, la playa, la Semana de la Movilidad, la Navidad… Nunca de noche, y no te llegan si ya has usado la app esos días.</span></span>
+    <label class="tempmini" id="tempBox">
+      <input type="checkbox" id="tempChk" checked>
+      <span>Recordatorios de temporada <span class="muted">· unos pocos al año</span><span class="muted" id="tempNote" hidden> · se activan cuando permitas los avisos</span></span>
     </label>
     <p class="muted" style="font-size:13px;margin-top:18px">Autobús EMT Palma, metro, tren y autobús TIB de Mallorca. Datos: EMT Palma y TIB / Consorci de Transports de Mallorca (CC BY 4.0), actualizados el <span id="upd">…</span>.</p>
   </section>
@@ -266,6 +266,8 @@ button{cursor:pointer}
   @media (prefers-reduced-motion:reduce){.hero-art *{animation:none!important}}
   .hero .orig{background:var(--card)}
   .tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-bottom:16px;color:var(--ink);border:2px solid var(--acc);border-radius:20px}
+  .tempmini{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:var(--ink);cursor:pointer;min-height:32px}
+  .tempmini input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--acc)}
   .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
   .steps{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
   .steps li{padding:2px 0}
@@ -432,11 +434,6 @@ button{cursor:pointer}
     </div>
     <div class="lbl" style="margin:12px 0 8px">Avisa de que ya estás</div>
     <div class="card" id="doneBtns"></div>
-    <div class="card" id="tempOfr" style="padding:14px;margin-top:14px" hidden>
-      <div style="font-weight:600">🌿 ¿Te avisamos en fechas señaladas?</div>
-      <div class="muted" style="font-size:14px;margin:4px 0 10px">Unos pocos avisos al año para moverte en transporte público y en bici: fiestas, playa, Semana de la Movilidad… Puedes quitarlos cuando quieras en el inicio.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="tempSi" style="font-weight:600">Sí, avísame</button><button class="chip" id="tempNo">No, gracias</button></div>
-    </div>
     <button class="btn" id="doneOk" style="margin-top:16px">Terminar</button>
   </section>
 </main>
@@ -596,7 +593,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.6.0', VDATE = '27/12/2026';
+const VERSION = 'v1.6.1', VDATE = '27/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1185,7 +1182,8 @@ async function pushSub(){
   const pub=await sb('ns360_vapid');
   return (await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(pub)});
 }
-// Recordatorios de temporada (v1.5.0): opcionales y apagados por defecto
+// Recordatorios de temporada: activados por defecto (v1.6.1); se apagan al pie del inicio. Solo llegan si el móvil permite los avisos.
+const tempOn=()=>store.get('temp',1)!==0;
 async function tempPon(on){
   try{
     if(on){
@@ -1200,10 +1198,9 @@ async function tempPon(on){
     if(sub)await sb('ns360_temp',{sub:sub.toJSON(),on_:false});toast('Ya no recibirás recordatorios de temporada');return true
   }catch(e){toast('No se ha podido guardar. Prueba de nuevo con conexión');return false}
 }
-async function tempUso(){if(!store.get('temp',0)||Date.now()-store.get('tempT',0)<6*36e5||!navigator.onLine)return;
+async function tempUso(){if(!tempOn()||!('Notification' in window)||Notification.permission!=='granted'||Date.now()-store.get('tempT',0)<6*36e5||!navigator.onLine)return;
   try{const sub=await pushSub();if(sub){await sb('ns360_temp',{sub:sub.toJSON(),on_:true});store.set('tempT',Date.now())}}catch(e){}}
-function tempDraw(){const c=$('tempChk');if(c)c.checked=!!store.get('temp',0)}
-function tempOfrece(){const o=$('tempOfr');o.hidden=!!(store.get('temp',0)||store.get('tempOfr',0)||!('Notification' in window));if(!o.hidden)store.set('tempOfr',1)}
+function tempDraw(){const c=$('tempChk');if(!c)return;c.checked=tempOn();$('tempNote').hidden=!(tempOn()&&'Notification' in window&&Notification.permission!=='granted')}
 async function mineSubscribe(){try{const sub=await pushSub();if(sub&&st.live)await sb('ns360_viajero_push',{id:st.live.id,secreto:st.live.secreto,sub:sub.toJSON()})}catch(e){}}
 const QUICK_V=['Ya casi estoy','Voy con retraso','Ya he llegado','Ahora no puedo hablar'];
 const QUICK_S=['¿Ya has llegado?','¿Dónde estás?','Te espero en la salida','Vale, gracias'];
@@ -1291,8 +1288,6 @@ $('tripShareBtns').addEventListener('click',e=>{if(st.live&&st.live.share===fals
 $('doneBtns').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareText(arrivedText(),'He llegado')});
 $('doneOk').addEventListener('click',()=>{show('s-dest');drawHome()});
 $('tempChk').addEventListener('change',async e=>{const on=e.target.checked;const ok=await tempPon(on);if(!ok)e.target.checked=!on;tempDraw()});
-$('tempSi').addEventListener('click',async()=>{$('tempOfr').hidden=true;await tempPon(true);tempDraw()});
-$('tempNo').addEventListener('click',()=>{$('tempOfr').hidden=true;toast('De acuerdo. Puedes encenderlos cuando quieras en el inicio')});
 
 // Guardados: destinos
 // Volver a casa (v1.6.0): la casa se guarda solo en el móvil; la ubicación solo se lee si ya diste permiso, y no sale del móvil
@@ -1417,7 +1412,7 @@ function startTrip(restore){
   if(restore&&restore.type)restore=null; // llamada desde un clic
   unlock();
   // Pedir permiso de notificaciones dentro del clic (para recibir mensajes)
-  st.permP=null;try{if(!restore&&'Notification' in window&&Notification.permission==='default')st.permP=Notification.requestPermission()}catch(e){}
+  st.permP=null;try{if(!restore&&'Notification' in window&&Notification.permission==='default'){st.permP=Notification.requestPermission();st.permP.then(()=>{tempUso();tempDraw()}).catch(()=>{})}}catch(e){}
   const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
   let mins=Math.max(0,+$('mins').value||0);
   trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,cp:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false,bkAt:0};
@@ -1505,7 +1500,7 @@ function endTrip(){if(!trip)return;try{navigator.geolocation.clearWatch(trip.wat
       ?`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="${esc(waUrl(c.phone,arrivedText()))}"><span class="pill" style="background:#25D366;color:#fff">W</span><span class="t">Avisar a ${esc(c.name)}</span></a>`
       :`<button class="row" data-share="1"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span class="t">Avisar a ${esc(c.name)}</span></button>`).join('')
       +'<button class="row" data-share="1"><span class="pill" style="background:var(--soft);color:var(--acc)">↗</span><span class="t">Avisar por otra app</span></button>';
-    trip=null;show('s-done');tempOfrece();return;
+    trip=null;show('s-done');return;
   }
   if(st.cancelled){addHist('cancelado');st.cancelled=false}
   clearActive();trip=null;show('s-dest');drawHome()}

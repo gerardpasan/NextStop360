@@ -70,6 +70,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.5.0 (27/12/2026):** «Recordatorios de temporada» en el inicio, apagados por defecto, y oferta única en «Has llegado». 12 avisos al año (Sant Sebastià, Día de la Tierra, bici, playa, Semana de la Movilidad, Navidad) a las 11:00, separados 6 días y nunca a quien ha usado la app en 3 días. El móvil solo se guarda mientras están encendidos (`ns360_temp_subs`); textos y fechas en `ns360_temporada`.
 - **v1.4.1 (27/12/2026):** se retira «Letra grande»; pie más corto.
 - **v1.4.0 (27/12/2026):** el botón atrás cierra ventanas y avisa antes de salir (`atras360.js`); «Letra grande» en el pie (`colores360.js`).
 - **v1.3.9 (26/12/2026):** saludo por momentos del día (madrugada, mañana, tarde, noche) y dibujo de la portada con el cielo (sol, atardecer, luna) y el tiempo actual de Open-Meteo (nubes, lluvia, tormenta, niebla, nieve y temperatura).

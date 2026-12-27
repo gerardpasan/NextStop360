@@ -1,5 +1,14 @@
 [
  {
+  "version": "v1.5.0",
+  "fecha": "27/12/2026",
+  "titulo": "Recordatorios de temporada",
+  "cambios": [
+   "Nuevo en el inicio: «Recordatorios de temporada». Si lo enciendes, la app te avisa unas pocas veces al año para animarte a moverte en transporte público y en bici: Sant Sebastià, la playa, la Semana de la Movilidad o la Navidad.",
+   "Viene apagado. Nunca avisa de noche y no te llega si ya has usado la app esos días."
+  ]
+ },
+ {
   "version": "v1.4.1",
   "fecha": "27/12/2026",
   "titulo": "Más fácil de usar",

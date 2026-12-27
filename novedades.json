@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.6.2",
+  "fecha": "27/12/2026",
+  "titulo": "Taxi o coche hasta la parada",
+  "cambios": [
+   "Si cerca de donde estás no hay ninguna combinación de transporte público, la app te propone ir en taxi o coche hasta la parada más práctica y seguir desde allí en bus, metro o tren.",
+   "Si tu destino queda lejos de cualquier parada, te propone acabar en taxi o coche desde la última parada.",
+   "Y si no hay transporte público posible, te enseña cuánto se tarda en taxi o coche y la ruta en Google Maps."
+  ]
+ },
+ {
   "version": "v1.6.1",
   "fecha": "27/12/2026",
   "titulo": "Recordatorios de temporada, más discretos",

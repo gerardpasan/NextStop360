@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.6.3",
+  "fecha": "27/12/2026",
+  "titulo": "Rutas con 2 transbordos",
+  "cambios": [
+   "Nuevo interruptor «Mostrar rutas con 2 transbordos» encima de las opciones de viaje. Viene desmarcado.",
+   "Si lo marcas, la app también busca combinaciones con dos cambios de línea y te las enseña cuando no hay otra opción o cuando llegas antes.",
+   "El aviso de parada funciona en cada tramo y te avisa en cada transbordo."
+  ]
+ },
+ {
   "version": "v1.6.2",
   "fecha": "27/12/2026",
   "titulo": "Taxi o coche hasta la parada",

@@ -1,5 +1,15 @@
 [
  {
+  "version": "v1.7.0",
+  "fecha": "27/12/2026",
+  "titulo": "¿Cuándo pasa?",
+  "cambios": [
+   "Cada opción de viaje te dice cuándo pasan los próximos buses, metros o trenes por tu parada y a qué hora llegas, contando la espera.",
+   "La app ya no recomienda líneas que no circulan hasta dentro de horas, como el metro en domingo.",
+   "Al preparar el aviso verás las tres próximas salidas y un botón para ver el tiempo real en la app de la EMT, en la web del TIB o en la de SFM, con el número de parada."
+  ]
+ },
+ {
   "version": "v1.6.4",
   "fecha": "27/12/2026",
   "titulo": "Botón atrás corregido",

@@ -40,7 +40,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.6.4" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.7.0" defer></script>
 <script src="atras360.js" data-capas="[&quot;.ov:not([hidden])&quot;]" defer></script>
 <script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km). Tu casa, si la guardas, se queda solo en tu móvil. Los recordatorios de temporada vienen activados y solo llegan si permites los avisos: mientras estén activados se guarda la suscripción de avisos y el último día de uso; se apagan al pie del inicio." defer></script>
 </head>
@@ -268,6 +268,9 @@ button{cursor:pointer}
   .tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;margin-bottom:16px;color:var(--ink);border:2px solid var(--acc);border-radius:20px}
   .tempmini{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:var(--ink);cursor:pointer;min-height:32px}
   .tempmini input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--acc)}
+  .steps .nx{color:var(--acc);font-weight:600;font-size:14px}
+  .nxt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .nxt span{background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:600;font-size:14px}
   .tag{font-size:12px;font-weight:700;color:var(--on);background:var(--acc);border-radius:7px;padding:3px 8px}
   .steps{margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
   .steps li{padding:2px 0}
@@ -299,6 +302,7 @@ button{cursor:pointer}
       <div class="pill" id="sumPill"></div>
       <div><div style="font-weight:600" id="sumT"></div><div class="muted" id="sumS"></div><div class="muted" id="sumS2" hidden></div><div class="muted" id="sumBike" hidden></div></div>
     </div>
+    <div class="card" id="nextBox" style="padding:12px 14px;margin-top:10px" hidden></div>
     <div class="lbl" style="margin:16px 0 8px"><label for="from" id="fromLbl">Subes en</label></div>
     <select id="from" class="field"></select>
     <div class="lbl" style="margin:16px 0 8px">Primer aviso</div>
@@ -594,7 +598,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.6.4', VDATE = '27/12/2026';
+const VERSION = 'v1.7.0', VDATE = '27/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -795,11 +799,37 @@ function bikeOnly(o,d){
 function taxiMin(d){const m=d*1.35;return Math.round(5+Math.min(m,3000)/300+Math.min(Math.max(0,m-3000),7000)/700+Math.max(0,m-10000)/1300)}
 let LONGSTOP=null,ALLGRID=null; // paradas con bus interurbano, metro o tren: siempre se tienen en cuenta para el taxi
 function taxiAccess(p,end,cap){
-  if(!LONGSTOP){LONGSTOP=new Set();for(const s of D.stops)if((IDX[s[0]]||[]).some(([ri])=>ROUTES[ri].a!=='EMT Palma'))LONGSTOP.add(s[0])}
+  if(!LONGSTOP){LONGSTOP=new Set();for(const s of D.stops)if((IDX[s[0]]||[]).some(([ri])=>ROUTES[ri].a!=='EMT'))LONGSTOP.add(s[0])}
   const out=new Map(),add=x=>{if(x.m<=WALK||out.has(x.id))return;const min=taxiMin(x.m);out.set(x.id,{id:x.id,w:min,via:{taxi:true,min,m:x.m,stop:x.id,end}})};
   nearStops(p.lat,p.lon,cap,150).forEach(add);
   for(const s of D.stops)if(LONGSTOP.has(s[0])){const m=dist(p.lat,p.lon,s[2],s[3]);if(m<=cap)add({id:s[0],m})}
   return out;
+}
+// ---- Próximos pasos según el horario oficial (data.json: "x" por sentido y "cal" con los días de cada servicio) ----
+function nextDeps(ri,di,pos,n,from){
+  const r=ROUTES[ri],d=r&&r.d[di],cal=D&&D.cal;if(!d||!d.x||!cal||!cal.base)return null;
+  const now=from||Date.now(),add=(cum(r,di)[pos]||0),[y,mo,da]=cal.base.split('-').map(Number),b0=new Date(y,mo-1,da),t0=new Date(now);t0.setHours(0,0,0,0);
+  const today=Math.round((t0-b0)/864e5),len=(cal.s[0]||'').length;if(today<0||today>=len)return null;
+  const out=[];
+  for(let off=today-1;off<=Math.min(today+3,len-1)&&out.length<n;off++){if(off<0)continue;
+    const day=new Date(y,mo-1,da+off).getTime(),got=[];
+    for(const row of d.x){if((cal.s[row[0]]||'')[off]!=='1')continue;let m=row[1];for(let k=1;k<row.length;k++){if(k>1)m+=row[k];const t=day+(m+add)*6e4;if(t>=now-3e4)got.push(t)}}
+    got.sort((a,b)=>a-b);for(const t of got){if(out.length>=n)break;if(!out.length||t-out[out.length-1]>3e4)out.push(t)}
+  }
+  return out;
+}
+function depTxt(t,now){
+  now=now||Date.now();const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),min=Math.round((t-now)/6e4);
+  const t0=new Date(now);t0.setHours(0,0,0,0);const dd=Math.floor((t-t0)/864e5);
+  if(dd>=2)return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+hm;if(dd===1)return 'mañana '+hm;
+  return min<=0?hm+' (ahora)':min<60?hm+' (en '+min+' min)':hm;
+}
+// Dónde ver el tiempo real oficial de cada operador
+function rtInfo(r,stopId){
+  const code=S[stopId]&&S[stopId][4]||'',ios=isIos();
+  if(r.m==='metro'||r.m==='tren')return {href:'https://www.trensfm.com/ca/horaris-i-frequeencies/informacio-en-temps-real-de-la-circulacio',label:'Ver trenes en tiempo real (SFM)',code:''};
+  if(r.a==='EMT')return {href:ios?'https://apps.apple.com/es/app/emt-palma-app/id6739418294':'https://play.google.com/store/search?q=EMT%20Palma&c=apps',label:'Ver en tiempo real (app EMT Palma)',code};
+  return {href:'https://www.tib.org/es/red-de-transportes',label:'Ver en tiempo real (TIB · Próximas salidas)',code};
 }
 const XFER=300, XPEN=5; // transbordo: máximo 300 m a pie y 5 min de espera estimada
 function options(bike,taxi,two){
@@ -922,6 +952,11 @@ function plan(){
     const car={carOnly:true,legs:[],m:direct,total:taxiMin(direct)};
     if(!ops.length||car.total<ops[0].total)ops.push(car);
   }
+  // Espera hasta el próximo paso del primer tramo según el horario: se suma al tiempo y se ordena por llegada real
+  {const now=Date.now();for(const x of ops){if(!x.legs||!x.legs.length||x.waitDone)continue;x.waitDone=true;const lg=x.legs[0],go=now+(x.w1||0)*6e4,nd=nextDeps(lg.ri,lg.di,lg.i,1,go);
+    if(nd&&nd.length){x.wait=Math.max(0,Math.round((nd[0]-go)/6e4));x.total+=Math.min(x.wait,720)}else if(nd){x.wait=null;x.total+=720}}
+   ops.sort((a,b)=>a.total-b.total);
+   const late=x=>x.legs&&x.legs.length&&(x.wait===null||x.wait>180);if(ops.some(x=>!late(x)))ops=ops.filter(x=>!late(x))}
   st.ops=ops;
   $('bikeTog').hidden=false;$('bikeTog').setAttribute('aria-checked',biciOn());$('xxTog').hidden=false;$('xxTog').setAttribute('aria-checked',xxOn());
   if(!ops.length){$('noOpts').hidden=false;$('noOpts').textContent='No encontramos ningún trayecto, ni directo ni con un transbordo, con paradas a menos de '+fmtM(WALK)+' a pie del origen y del destino. Prueba a elegir un punto de partida o de llegada más cerca de una parada.';return}
@@ -934,7 +969,7 @@ function plan(){
       <ul class="steps"><li>Unos ${fmtM(x.m*1.35)} por carretera${ops.length>1?', sin transporte público':''}. Toca para ver la ruta en Google Maps.</li></ul>
     </button>`;
     if(x.bikeOnly)return `<button class="opt${k?'':' best'}" data-k="${k}">
-      <div class="oh">${BIKEPILL}<span class="ot">BiciPalma · todo el trayecto</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
+      <div class="oh">${BIKEPILL}<span class="ot">BiciPalma · todo el trayecto</span>${tag}<span class="tot">${totTxt(x.total)}</span></div>
       <ul class="steps"><li>A pie ${x.w1} min hasta la estación <b>${esc(x.from.n)}</b>${estCnt(x.from,'bikes')}</li><li>${rideTxt(x.ride)} hasta la estación <b>${esc(x.to.n)}</b>${estCnt(x.to,'docks')}</li>${x.w2?`<li>A pie ${x.w2} min hasta el destino</li>`:''}</ul>
     </button>`;
     const L=legInfo(x.legs),one=L.length===1;
@@ -942,14 +977,16 @@ function plan(){
     L.forEach((l,i)=>{
       if(i){const w=x.xws?x.xws[i-1]:x.xw;steps.push(`<li>Transbordo: ${w?'anda '+w+' min hasta':'en'} <b>${esc(l.a[1])}</b></li>`)}
       steps.push(`<li>${esc(MODE[l.r.m])} <b>${esc(l.r.n)}</b>${!i&&x.alt&&x.alt.length?' (o '+esc(x.alt.join(', '))+')':''} · ${l.n} ${l.n===1?'parada':'paradas'} · ~${l.min} min → bájate en <b>${esc(l.b[1])}</b></li>`);
+      if(!i){const lg=x.legs[0],nd=nextDeps(lg.ri,lg.di,lg.i,2,Date.now()+(x.w1||0)*6e4);if(nd&&nd.length)steps.push(`<li class="nx">Próximos en ${esc(l.a[1])}: ${nd.map(t=>esc(depTxt(t))).join(' · ')}${x.wait>=3?' · espera ~'+(x.wait<120?x.wait+' min':Math.round(x.wait/60)+' h'):''}</li>`);else if(nd)steps.push('<li class="nx">No pasa en los próximos días según el horario</li>')}
     });
     if(x.v2)steps.push(...(x.v2.taxi?[`<li>En taxi o coche ~${x.v2.min} min (${fmtM(x.v2.m*1.35)}) hasta el destino</li>`]:bikeSteps(x.v2,null)));else if(x.w2)steps.push(`<li>A pie ${x.w2} min hasta el destino</li>`);
     const pills=L.map(l=>pillHtml(l.r));if(x.v1)pills.unshift(x.v1.taxi?TAXIPILL:BIKEPILL);if(x.v2)pills.push(x.v2.taxi?TAXIPILL:BIKEPILL);
     return `<button class="opt${k?'':' best'}" data-k="${k}">
-      <div class="oh">${pills.join('<span aria-hidden="true">›</span>')}<span class="ot">${x.v1||x.v2?((x.v1&&x.v1.taxi)||(x.v2&&x.v2.taxi)?'Taxi + ':'Bici + ')+(one?esc(MODE[L[0].r.m].toLowerCase()):'transporte'):one?esc(L[0].r.a)+' · '+esc(L[0].dd.h):(L.length-1)+(L.length>2?' transbordos':' transbordo')}</span>${tag}<span class="tot">${Math.round(x.total)} min</span></div>
+      <div class="oh">${pills.join('<span aria-hidden="true">›</span>')}<span class="ot">${x.v1||x.v2?((x.v1&&x.v1.taxi)||(x.v2&&x.v2.taxi)?'Taxi + ':'Bici + ')+(one?esc(MODE[L[0].r.m].toLowerCase()):'transporte'):one?esc(L[0].r.a)+' · '+esc(L[0].dd.h):(L.length-1)+(L.length>2?' transbordos':' transbordo')}</span>${tag}<span class="tot">${totTxt(x.total)}</span></div>
       <ul class="steps">${steps.join('')}</ul>
     </button>`}).join('')+(nb?`<div class="muted" style="font-size:13px;margin-top:12px">Las opciones en bici usan <b>BiciPalma</b>: tienes que estar dado de alta y desbloquear la bici con su app. ${BICI.live?'Bicis y anclajes libres en directo.':'Ahora no podemos ver las bicis libres: compruébalo en la app de BiciPalma.'} Tiempo en bici estimado${BICI.cells.size?' (más rápido por carril bici; carriles: © colaboradores de OpenStreetMap)':''}.</div>`:'');
 }
+const totTxt=m=>{m=Math.round(m);if(m<90)return m+' min';const d=new Date(Date.now()+m*6e4);return 'llegas '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const BIKEPILL='<span class="pill" style="background:#2E9E5B;color:#fff">Bici</span>';
 const TAXIPILL='<span class="pill" style="background:#ffcc00;color:#16202E">Taxi</span>';
 const estCnt=(e,k)=>e[k]==null?'':` · ${e[k]} ${k==='bikes'?(e[k]===1?'bici libre':'bicis libres'):(e[k]===1?'anclaje libre':'anclajes libres')}`;
@@ -995,6 +1032,17 @@ function setLeg(n){
   $('from').innerHTML=seq.slice(0,l.j).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
   $('from').value=String(l.i);
 }
+function drawNext(fi){
+  const box=$('nextBox'),ri=ROUTES.indexOf(st.route),sid=st.route.d[st.dir].s[fi];
+  if(st.quick||ri<0||sid==null){box.hidden=true;return}
+  const nd=nextDeps(ri,st.dir,fi,3),rt=rtInfo(st.route,sid);
+  box.hidden=false;
+  box.innerHTML=`<div style="font-weight:600">Próximos ${esc(MODE[st.route.m].toLowerCase())} ${esc(st.route.n)} en ${esc(S[sid][1])}</div>`+
+    (nd&&nd.length?`<div class="nxt">${nd.map(t=>`<span>${esc(depTxt(t))}</span>`).join('')}</div><div class="muted" style="font-size:13px">Según el horario oficial: no tiene en cuenta retrasos.</div>`
+      :`<div class="muted" style="margin:6px 0">${nd?'No hay más pasos en los próximos días según el horario.':'No tenemos el horario de paso de esta línea.'}</div>`)+
+    `<div class="chips" style="margin-top:10px"><a class="chip" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${rt.href}">${esc(rt.label)}</a></div>`+
+    (rt.code?`<div class="muted" style="font-size:13px;margin-top:6px">Número de parada: <b>${esc(rt.code)}</b></div>`:'');
+}
 function pickOpt(x,quick){
   st.quick=!!quick;$('fromLbl').textContent=quick?'Parada de referencia':'Subes en';$('back2').textContent=quick?'← Cambiar línea':'← Otras opciones';
   st.opt=x;st.legs=x.legs||[{ri:x.ri,di:x.di,i:x.i,j:x.j}];setLeg(0);
@@ -1019,6 +1067,7 @@ function summary(){
   $('sumBike').hidden=!bt.length;$('sumBike').textContent=bt.join(' ');
   if(more){const n=legInfo([st.legs[st.leg+1]])[0];$('sumS2').textContent='Después: transbordo al '+MODE[n.r.m].toLowerCase()+' '+n.r.n+' en '+n.a[1]+' hasta '+n.b[1]+'. Te avisaremos también.'}
   $('sumS').textContent=(ti-fi)+' paradas desde '+S[seq[fi]][1]+' · ~'+eta+' min'+(real?'':' (estimado)');
+  drawNext(fi);
   const metro=st.route.m==='metro',auto=metro||st.noGps;
   $('mins').value=auto?eta+1:0;
   $('metroNote').hidden=!auto;

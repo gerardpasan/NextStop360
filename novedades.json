@@ -1,175 +1,184 @@
 [
- {
-  "version": "v1.7.0",
-  "fecha": "27/12/2026",
-  "titulo": "¿Cuándo pasa?",
-  "cambios": [
-   "Cada opción de viaje te dice cuándo pasan los próximos buses, metros o trenes por tu parada y a qué hora llegas, contando la espera.",
-   "La app ya no recomienda líneas que no circulan hasta dentro de horas, como el metro en domingo.",
-   "Al preparar el aviso verás las tres próximas salidas y un botón para ver el tiempo real en la app de la EMT, en la web del TIB o en la de SFM, con el número de parada."
-  ]
- },
- {
-  "version": "v1.6.4",
-  "fecha": "27/12/2026",
-  "titulo": "Botón atrás corregido",
-  "cambios": [
-   "Al entrar desde un enlace compartido, el botón atrás ya cierra la ventana abierta."
-  ]
- },
- {
-  "version": "v1.6.3",
-  "fecha": "27/12/2026",
-  "titulo": "Rutas con 2 transbordos",
-  "cambios": [
-   "Nuevo interruptor «Mostrar rutas con 2 transbordos» encima de las opciones de viaje. Viene desmarcado.",
-   "Si lo marcas, la app también busca combinaciones con dos cambios de línea y te las enseña cuando no hay otra opción o cuando llegas antes.",
-   "El aviso de parada funciona en cada tramo y te avisa en cada transbordo."
-  ]
- },
- {
-  "version": "v1.6.2",
-  "fecha": "27/12/2026",
-  "titulo": "Taxi o coche hasta la parada",
-  "cambios": [
-   "Si cerca de donde estás no hay ninguna combinación de transporte público, la app te propone ir en taxi o coche hasta la parada más práctica y seguir desde allí en bus, metro o tren.",
-   "Si tu destino queda lejos de cualquier parada, te propone acabar en taxi o coche desde la última parada.",
-   "Y si no hay transporte público posible, te enseña cuánto se tarda en taxi o coche y la ruta en Google Maps."
-  ]
- },
- {
-  "version": "v1.6.1",
-  "fecha": "27/12/2026",
-  "titulo": "Recordatorios de temporada, más discretos",
-  "cambios": [
-   "Los recordatorios de temporada vienen activados y ocupan solo una línea al final del inicio, donde puedes desmarcarlos.",
-   "Solo llegan si permites los avisos de NextStop360.",
-   "Arreglado: con la versión anterior podían no llegar los avisos ni funcionar la app sin conexión."
-  ]
- },
- {
-  "version": "v1.6.0",
-  "fecha": "27/12/2026",
-  "titulo": "Volver a casa",
-  "cambios": [
-   "Busca tu casa y pulsa «🏠 Guardar como mi casa». Se guarda solo en tu móvil.",
-   "Por la tarde y por la noche, si abres la app lejos de casa, arriba te sale «Volver a casa» con la mejor opción. Un toque y tienes la ruta.",
-   "Solo funciona si ya has dejado que la app use tu ubicación, y tu ubicación no sale del móvil."
-  ]
- },
- {
-  "version": "v1.5.0",
-  "fecha": "27/12/2026",
-  "titulo": "Recordatorios de temporada",
-  "cambios": [
-   "Nuevo en el inicio: «Recordatorios de temporada». Si lo enciendes, la app te avisa unas pocas veces al año para animarte a moverte en transporte público y en bici: Sant Sebastià, la playa, la Semana de la Movilidad o la Navidad.",
-   "Viene apagado. Nunca avisa de noche y no te llega si ya has usado la app esos días."
-  ]
- },
- {
-  "version": "v1.4.1",
-  "fecha": "27/12/2026",
-  "titulo": "Más fácil de usar",
-  "cambios": [
-   "El botón atrás del móvil ahora cierra la ventana abierta o te devuelve a la pantalla anterior, sin salirte de la app. En la pantalla principal te avisa antes de salir.",
-   "Pie más corto, para que se vea entero en móviles pequeños."
-  ]
- },
- {
-  "version": "v1.3.9",
-  "fecha": "26/12/2026",
-  "titulo": "La portada mira al cielo",
-  "cambios": [
-   "El saludo cambia con el momento del día: madrugada, mañana, tarde y noche, cada uno con sus frases.",
-   "El dibujo de la portada muestra el sol, el atardecer o la luna y las estrellas, y el tiempo que hace: nubes, lluvia, tormenta, niebla o nieve, con la temperatura.",
-   "Si llueve o hace buen día, la portada te da un consejo para moverte."
-  ]
- },
- {
-  "version": "v1.3.8",
-  "fecha": "26/12/2026",
-  "titulo": "Pequeños arreglos",
-  "cambios": [
-   "En las opciones de viaje, «Recomendada» y los minutos ya no se montan cuando no caben: pasan a una segunda línea.",
-   "El saludo de la portada ya no usa el nombre que pones al compartir un viaje."
-  ]
- },
- {
-  "version": "v1.3.7",
-  "fecha": "26/12/2026",
-  "titulo": "Una portada más alegre",
-  "cambios": [
-   "La pantalla de inicio te saluda y pregunta «¿Dónde vamos hoy?», con el buscador a mano.",
-   "Si ya vas en el bus, el metro o el tren, toca «¿Ya estás dentro?» y marca tu parada."
-  ]
- },
- {
-  "version": "v1.3.6",
-  "fecha": "26/12/2026",
-  "titulo": "Busca cualquier dirección",
-  "cambios": [
-   "En «¿A dónde vas?» ya puedes escribir cualquier dirección o lugar de Mallorca, con calle y número, y la app te propone cómo llegar desde las paradas más cercanas.",
-   "Si no la encuentra mientras escribes, pulsa Intro para buscarla con más detalle."
-  ]
- },
- {
-  "version": "v1.3.5",
-  "fecha": "25/12/2026",
-  "titulo": "Tu privacidad, a la vista",
-  "cambios": [
-   "Nuevo enlace «Privacidad» en el pie: explica en pocas líneas qué guarda la app y nuestro compromiso.",
-   "Tus datos solo se usan para que la app funcione: no se venden, no se ceden, no se usan para publicidad y nunca te contactaremos por usar la app."
-  ]
- },
- {
-  "version": "v1.3.4",
-  "fecha": "24/12/2026",
-  "titulo": "Avisos de actualización y novedades",
-  "cambios": [
-   "Al entrar después de una actualización, la app te dice que se ha actualizado y puedes ver qué ha cambiado con «Ver novedades».",
-   "Si sale una versión nueva mientras la usas, te avisa sin cortar lo que estés haciendo y actualizas cuando quieras."
-  ]
- },
- {
-  "version": "v1.3.3",
-  "fecha": "24/12/2026",
-  "titulo": "Manual completo",
-  "cambios": [
-   "Manual con instalar, bus a demanda, pantalla apagada y actualizaciones."
-  ]
- },
- {
-  "version": "v1.3.2",
-  "fecha": "24/12/2026",
-  "titulo": "BiciPalma en mensajes y manual",
-  "cambios": [
-   "Textos de invitación, recorrido y manual con la bici.",
-   "El mensaje del viaje avisa si el último tramo es en BiciPalma.",
-   "Pie con fecha, Recorrido e Instalar."
-  ]
- },
- {
-  "version": "v1.3.1",
-  "fecha": "21/12/2026",
-  "titulo": "Interruptor de BiciPalma",
-  "cambios": [
-   "Interruptor «Incluir BiciPalma en las rutas» encima del planificador."
-  ]
- },
- {
-  "version": "v1.3.0",
-  "fecha": "21/12/2026",
-  "titulo": "BiciPalma en el planificador",
-  "cambios": [
-   "Rutas con bici más bus o metro, o todo en bici, con bicis libres en directo y tiempo estimado según los carriles bici."
-  ]
- },
- {
-  "version": "v1.2.1",
-  "fecha": "19/12/2026",
-  "titulo": "Viajes compartidos",
-  "cambios": [
-   "Ayuda para abrir en la app instalada los viajes que te comparten."
-  ]
- }
+  {
+    "version": "v1.7.1",
+    "fecha": "29/12/2026",
+    "titulo": "Arreglo en líneas circulares",
+    "cambios": [
+      "Los viajes compartidos en líneas que salen y vuelven al mismo sitio (como la 103 desde la Estació Intermodal) ya se ven en vivo y no se quedan en «Cargando…».",
+      "La alarma de esas líneas avisa en la parada correcta."
+    ]
+  },
+  {
+    "version": "v1.7.0",
+    "fecha": "27/12/2026",
+    "titulo": "¿Cuándo pasa?",
+    "cambios": [
+      "Cada opción de viaje te dice cuándo pasan los próximos buses, metros o trenes por tu parada y a qué hora llegas, contando la espera.",
+      "La app ya no recomienda líneas que no circulan hasta dentro de horas, como el metro en domingo.",
+      "Al preparar el aviso verás las tres próximas salidas y un botón para ver el tiempo real en la app de la EMT, en la web del TIB o en la de SFM, con el número de parada."
+    ]
+  },
+  {
+    "version": "v1.6.4",
+    "fecha": "27/12/2026",
+    "titulo": "Botón atrás corregido",
+    "cambios": [
+      "Al entrar desde un enlace compartido, el botón atrás ya cierra la ventana abierta."
+    ]
+  },
+  {
+    "version": "v1.6.3",
+    "fecha": "27/12/2026",
+    "titulo": "Rutas con 2 transbordos",
+    "cambios": [
+      "Nuevo interruptor «Mostrar rutas con 2 transbordos» encima de las opciones de viaje. Viene desmarcado.",
+      "Si lo marcas, la app también busca combinaciones con dos cambios de línea y te las enseña cuando no hay otra opción o cuando llegas antes.",
+      "El aviso de parada funciona en cada tramo y te avisa en cada transbordo."
+    ]
+  },
+  {
+    "version": "v1.6.2",
+    "fecha": "27/12/2026",
+    "titulo": "Taxi o coche hasta la parada",
+    "cambios": [
+      "Si cerca de donde estás no hay ninguna combinación de transporte público, la app te propone ir en taxi o coche hasta la parada más práctica y seguir desde allí en bus, metro o tren.",
+      "Si tu destino queda lejos de cualquier parada, te propone acabar en taxi o coche desde la última parada.",
+      "Y si no hay transporte público posible, te enseña cuánto se tarda en taxi o coche y la ruta en Google Maps."
+    ]
+  },
+  {
+    "version": "v1.6.1",
+    "fecha": "27/12/2026",
+    "titulo": "Recordatorios de temporada, más discretos",
+    "cambios": [
+      "Los recordatorios de temporada vienen activados y ocupan solo una línea al final del inicio, donde puedes desmarcarlos.",
+      "Solo llegan si permites los avisos de NextStop360.",
+      "Arreglado: con la versión anterior podían no llegar los avisos ni funcionar la app sin conexión."
+    ]
+  },
+  {
+    "version": "v1.6.0",
+    "fecha": "27/12/2026",
+    "titulo": "Volver a casa",
+    "cambios": [
+      "Busca tu casa y pulsa «🏠 Guardar como mi casa». Se guarda solo en tu móvil.",
+      "Por la tarde y por la noche, si abres la app lejos de casa, arriba te sale «Volver a casa» con la mejor opción. Un toque y tienes la ruta.",
+      "Solo funciona si ya has dejado que la app use tu ubicación, y tu ubicación no sale del móvil."
+    ]
+  },
+  {
+    "version": "v1.5.0",
+    "fecha": "27/12/2026",
+    "titulo": "Recordatorios de temporada",
+    "cambios": [
+      "Nuevo en el inicio: «Recordatorios de temporada». Si lo enciendes, la app te avisa unas pocas veces al año para animarte a moverte en transporte público y en bici: Sant Sebastià, la playa, la Semana de la Movilidad o la Navidad.",
+      "Viene apagado. Nunca avisa de noche y no te llega si ya has usado la app esos días."
+    ]
+  },
+  {
+    "version": "v1.4.1",
+    "fecha": "27/12/2026",
+    "titulo": "Más fácil de usar",
+    "cambios": [
+      "El botón atrás del móvil ahora cierra la ventana abierta o te devuelve a la pantalla anterior, sin salirte de la app. En la pantalla principal te avisa antes de salir.",
+      "Pie más corto, para que se vea entero en móviles pequeños."
+    ]
+  },
+  {
+    "version": "v1.3.9",
+    "fecha": "26/12/2026",
+    "titulo": "La portada mira al cielo",
+    "cambios": [
+      "El saludo cambia con el momento del día: madrugada, mañana, tarde y noche, cada uno con sus frases.",
+      "El dibujo de la portada muestra el sol, el atardecer o la luna y las estrellas, y el tiempo que hace: nubes, lluvia, tormenta, niebla o nieve, con la temperatura.",
+      "Si llueve o hace buen día, la portada te da un consejo para moverte."
+    ]
+  },
+  {
+    "version": "v1.3.8",
+    "fecha": "26/12/2026",
+    "titulo": "Pequeños arreglos",
+    "cambios": [
+      "En las opciones de viaje, «Recomendada» y los minutos ya no se montan cuando no caben: pasan a una segunda línea.",
+      "El saludo de la portada ya no usa el nombre que pones al compartir un viaje."
+    ]
+  },
+  {
+    "version": "v1.3.7",
+    "fecha": "26/12/2026",
+    "titulo": "Una portada más alegre",
+    "cambios": [
+      "La pantalla de inicio te saluda y pregunta «¿Dónde vamos hoy?», con el buscador a mano.",
+      "Si ya vas en el bus, el metro o el tren, toca «¿Ya estás dentro?» y marca tu parada."
+    ]
+  },
+  {
+    "version": "v1.3.6",
+    "fecha": "26/12/2026",
+    "titulo": "Busca cualquier dirección",
+    "cambios": [
+      "En «¿A dónde vas?» ya puedes escribir cualquier dirección o lugar de Mallorca, con calle y número, y la app te propone cómo llegar desde las paradas más cercanas.",
+      "Si no la encuentra mientras escribes, pulsa Intro para buscarla con más detalle."
+    ]
+  },
+  {
+    "version": "v1.3.5",
+    "fecha": "25/12/2026",
+    "titulo": "Tu privacidad, a la vista",
+    "cambios": [
+      "Nuevo enlace «Privacidad» en el pie: explica en pocas líneas qué guarda la app y nuestro compromiso.",
+      "Tus datos solo se usan para que la app funcione: no se venden, no se ceden, no se usan para publicidad y nunca te contactaremos por usar la app."
+    ]
+  },
+  {
+    "version": "v1.3.4",
+    "fecha": "24/12/2026",
+    "titulo": "Avisos de actualización y novedades",
+    "cambios": [
+      "Al entrar después de una actualización, la app te dice que se ha actualizado y puedes ver qué ha cambiado con «Ver novedades».",
+      "Si sale una versión nueva mientras la usas, te avisa sin cortar lo que estés haciendo y actualizas cuando quieras."
+    ]
+  },
+  {
+    "version": "v1.3.3",
+    "fecha": "24/12/2026",
+    "titulo": "Manual completo",
+    "cambios": [
+      "Manual con instalar, bus a demanda, pantalla apagada y actualizaciones."
+    ]
+  },
+  {
+    "version": "v1.3.2",
+    "fecha": "24/12/2026",
+    "titulo": "BiciPalma en mensajes y manual",
+    "cambios": [
+      "Textos de invitación, recorrido y manual con la bici.",
+      "El mensaje del viaje avisa si el último tramo es en BiciPalma.",
+      "Pie con fecha, Recorrido e Instalar."
+    ]
+  },
+  {
+    "version": "v1.3.1",
+    "fecha": "21/12/2026",
+    "titulo": "Interruptor de BiciPalma",
+    "cambios": [
+      "Interruptor «Incluir BiciPalma en las rutas» encima del planificador."
+    ]
+  },
+  {
+    "version": "v1.3.0",
+    "fecha": "21/12/2026",
+    "titulo": "BiciPalma en el planificador",
+    "cambios": [
+      "Rutas con bici más bus o metro, o todo en bici, con bicis libres en directo y tiempo estimado según los carriles bici."
+    ]
+  },
+  {
+    "version": "v1.2.1",
+    "fecha": "19/12/2026",
+    "titulo": "Viajes compartidos",
+    "cambios": [
+      "Ayuda para abrir en la app instalada los viajes que te comparten."
+    ]
+  }
 ]

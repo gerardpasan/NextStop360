@@ -70,6 +70,7 @@ EMT Palma y TIB / Consorci de Transports de Mallorca, con licencia CC BY 4.0.
 
 ## Historial de versiones
 
+- **v1.7.1 (29/12/2026)**: corregidas las líneas circulares (misma parada al principio y al final): los viajes compartidos ya no se quedan en «Cargando…» y la alarma avisa en la parada correcta.
 - **v1.7.0 (27/12/2026):** próximos pasos según el horario oficial. `prep.py` guarda en cada sentido las salidas («x», contadas en la primera parada) y en «cal» los días en que circula cada servicio durante 60 días (calendar, calendar_dates y frequencies). El planificador suma la espera al tiempo total, ordena por llegada y oculta las líneas que no pasan en 3 horas si hay alternativas. Enlaces al tiempo real oficial (app EMT Palma, TIB Próximas salidas, SFM) con el número de parada.
 - **v1.6.4 (27/12/2026):** `atras360.js` corregido: al entrar por un enlace compartido, el botón atrás cierra la ventana abierta.
 - **v1.6.3 (27/12/2026):** interruptor «Mostrar rutas con 2 transbordos» (desmarcado por defecto, se recuerda). Con él, el planificador busca también rutas de tres líneas (origen → intermedia → destino, transbordos de hasta 300 m) y las muestra si no hay otra opción o si ahorran tiempo.

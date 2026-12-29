@@ -40,7 +40,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="uso360.js" data-app="nextstop360" defer></script>
-<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.7.0" defer></script>
+<script src="aviso360.js" data-app="nextstop360" data-nombre="NextStop360" data-version="v1.7.1" defer></script>
 <script src="atras360.js" data-capas="[&quot;.ov:not([hidden])&quot;]" defer></script>
 <script src="privacidad360.js" data-app="nextstop360" data-nombre="NextStop360" data-resumen="Tu ubicación se usa solo en tu móvil para calcular la ruta y avisarte en tu parada, y no se guarda. Si compartes un viaje en directo, se guarda temporalmente en Supabase para que quien lo sigue pueda verlo. Si buscas una dirección, lo que escribes se envía a Photon y Nominatim (OpenStreetMap) para encontrarla, sin tu ubicación. Para el tiempo de la portada se consulta Open-Meteo con una posición aproximada (unos 10 km). Tu casa, si la guardas, se queda solo en tu móvil. Los recordatorios de temporada vienen activados y solo llegan si permites los avisos: mientras estén activados se guarda la suscripción de avisos y el último día de uso; se apagan al pie del inicio." defer></script>
 </head>
@@ -598,7 +598,7 @@ function tadCard(t,full){
     <a class="btn sec" style="margin-top:10px;text-decoration:none" href="${TAD_URL}" target="_blank" rel="noopener">Cómo reservar (web de la EMT)</a>
   </div>`;
 }
-const VERSION = 'v1.7.0', VDATE = '27/12/2026';
+const VERSION = 'v1.7.1', VDATE = '29/12/2026';
 // Dirección pública de la app (se rellena sola en GitHub Pages)
 const APP_URL = /(\.github\.io|(^|\.)appsis360\.(com|app))$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
 // Servidor de NextStop360 (Supabase, proyecto GpMTracker). La clave es pública: solo permite usar las funciones ns360_.
@@ -1028,7 +1028,7 @@ $('back2').addEventListener('click',()=>show(st.quick?'s-quick':'s-plan'));
 
 // Ajustes del aviso
 function setLeg(n){
-  st.leg=n;const l=st.legs[n];st.route=ROUTES[l.ri];st.dir=l.di;const seq=st.route.d[l.di].s;st.stop=seq[l.j];
+  st.leg=n;const l=st.legs[n];st.route=ROUTES[l.ri];st.dir=l.di;const seq=st.route.d[l.di].s;st.stop=seq[l.j];st.ti=l.j; // posición, no el nombre: en las líneas circulares la misma parada sale al principio y al final
   $('from').innerHTML=seq.slice(0,l.j).map((id,i)=>`<option value="${i}">${esc(S[id][1])}</option>`).join('');
   $('from').value=String(l.i);
 }
@@ -1055,7 +1055,7 @@ function pickOpt(x,quick){
 $('preOpts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.pre=+b.dataset.v;for(const c of $('preOpts').children)c.setAttribute('aria-pressed',c===b)});
 $('from').addEventListener('change',summary);
 function summary(){
-  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value,tt=cum(st.route,st.dir);
+  const seq=st.route.d[st.dir].s,ti=st.ti,fi=+$('from').value,tt=cum(st.route,st.dir);
   const eta=Math.round(tt[ti]-tt[fi]),real=!!st.route.d[st.dir].t;
   pill($('sumPill'),st.route);
   const more=st.legs.length>1&&st.leg<st.legs.length-1;
@@ -1529,7 +1529,7 @@ function startTrip(restore){
   unlock();
   // Pedir permiso de notificaciones dentro del clic (para recibir mensajes)
   st.permP=null;try{if(!restore&&'Notification' in window&&Notification.permission==='default'){st.permP=Notification.requestPermission();st.permP.then(()=>{tempUso();tempDraw()}).catch(()=>{})}}catch(e){}
-  const seq=st.route.d[st.dir].s,ti=seq.indexOf(st.stop),fi=+$('from').value;
+  const seq=st.route.d[st.dir].s,ti=st.ti,fi=+$('from').value;
   let mins=Math.max(0,+$('mins').value||0);
   trip={tt:cum(st.route,st.dir),real:!!st.route.d[st.dir].t,ref:fi,t0:Date.now(),tm:null,cp:null,seq,ti,cur:fi,pre:st.pre,preDone:false,done:false,watch:null,sim:null,bk:null,gps:false,bkAt:0};
   if(restore){trip.t0=restore.t0;trip.cur=Math.min(ti,Math.max(fi,restore.cur));mins=restore.bkAt>Date.now()?(restore.bkAt-Date.now())/60000:0}
@@ -1634,7 +1634,7 @@ function parseLegs(o){
   const legs=[];
   for(const [key,di,from,to] of (o&&o.legs)||[]){
     const r=ROUTES.find(x=>x.a+'|'+x.n===key),d=r&&r.d[di];if(!d)return null;
-    const i=d.s.indexOf(from),j=d.s.indexOf(to);if(i<0||j<=i)return null;
+    const i=d.s.indexOf(from),j=i<0?-1:d.s.indexOf(to,i+1);if(i<0||j<=i)return null; // destino después de la subida (líneas circulares)
     legs.push({r,di,i,j,c:cum(r,di),seq:d.s});
   }
   return legs.length?legs:null;
